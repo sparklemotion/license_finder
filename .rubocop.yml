@@ -6,6 +6,7 @@ AllCops:
     - 'releases/**/*'
     - 'ci/**/*'
     - 'tmp/**/*'
+    - 'vendor/**/*'
     - 'Gemfile'
 
 #Layout Cops

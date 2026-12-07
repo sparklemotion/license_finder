@@ -4,12 +4,7 @@ License Finder now lives here, forked from [pivotal/LicenseFinder](https://githu
 
 [![Code Climate](https://codeclimate.com/github/pivotal/LicenseFinder.png)](https://codeclimate.com/github/pivotal/LicenseFinder)
 
-Build status
-* Ruby 2.7.8 [![Ruby 2.7.8 build status](https://norsk.cf-app.com/api/v1/teams/main/pipelines/LicenseFinder/jobs/ruby-2.7.8/badge)](https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder)
-* Ruby 3.1.4 [![Ruby 3.1.4 build status](https://norsk.cf-app.com/api/v1/teams/main/pipelines/LicenseFinder/jobs/ruby-3.1.4/badge)](https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder)
-* Ruby 3.2.3 [![Ruby 3.2.3 build status](https://norsk.cf-app.com/api/v1/teams/main/pipelines/LicenseFinder/jobs/ruby-3.2.3/badge)](https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder)
-* Ruby 3.3.0 [![Ruby 3.3.0 build status](https://norsk.cf-app.com/api/v1/teams/main/pipelines/LicenseFinder/jobs/ruby-3.3.0/badge)](https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder)
-
+[![CI](https://github.com/sparklemotion/license_finder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sparklemotion/license_finder/actions/workflows/ci.yml)
 
 LicenseFinder works with your package managers to find dependencies,
 detect the licenses of the packages in them, compare those licenses
@@ -17,7 +12,7 @@ against a user-defined list of permitted licenses,
 and give you an actionable exception report.
 
 * code: https://github.com/sparklemotion/license_finder
-* ci: https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder
+* ci: https://github.com/sparklemotion/license_finder/actions/workflows/ci.yml
 * docker: [licensefinder/license_finder](https://hub.docker.com/r/licensefinder/license_finder/)
   * the docker image contains all the package managers needed to run `license_finder`
 * support:

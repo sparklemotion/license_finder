@@ -17,7 +17,7 @@ pushd "$PROJECT_ROOT"
     rvm pkg install openssl
   fi
 
-  rvm install --default $RUBY_VERSION_UNDER_TEST $DISABLE_BINARY $OPEN_SSL_FLAG
+  rvm install --default "ruby-$RUBY_VERSION_UNDER_TEST" $DISABLE_BINARY $OPEN_SSL_FLAG
   ruby --version
 
   export GOPATH=$HOME/go

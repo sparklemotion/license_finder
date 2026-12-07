@@ -40,7 +40,7 @@ RUN npm install -g bower && \
 
 # install pnpm
 RUN npm install -g pnpm && \
-    pnpm version
+    pnpm --version
 
 # install jdk 12
 RUN curl -L -o openjdk12.tar.gz https://download.java.net/java/GA/jdk12.0.2/e482c34c86bd4bf8b56c0b35558996b9/10/GPL/openjdk-12.0.2_linux-x64_bin.tar.gz && \
@@ -86,7 +86,7 @@ ENV PATH=/root/gradle/bin:$PATH
 
 #install go
 WORKDIR /go
-RUN wget https://storage.googleapis.com/golang/go$GO_LANG_VERSION.linux-amd64.tar.gz -O go.tar.gz && tar --strip-components=1 -xf go.tar.gz && rm -f go.tar.gz
+RUN wget https://dl.google.com/go/go$GO_LANG_VERSION.linux-amd64.tar.gz -O go.tar.gz && tar --strip-components=1 -xf go.tar.gz && rm -f go.tar.gz
 ENV GOROOT /go
 ENV PATH=$PATH:/go/bin
 

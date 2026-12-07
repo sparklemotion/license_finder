@@ -40,7 +40,7 @@ RUN npm install -g bower && \
 
 # install pnpm
 RUN npm install -g pnpm && \
-    pnpm version
+    pnpm --version
 
 # install jdk 12
 RUN curl -L -o openjdk12.tar.gz https://download.java.net/java/GA/jdk12.0.2/e482c34c86bd4bf8b56c0b35558996b9/10/GPL/openjdk-12.0.2_linux-x64_bin.tar.gz && \
@@ -53,7 +53,7 @@ ENV PATH=$PATH:$JAVA_HOME/bin
 RUN java -version
 
 # install rebar3
-RUN curl -o rebar3 https://s3.amazonaws.com/rebar3/rebar3 && \
+RUN curl -fsSL -o rebar3 https://github.com/erlang/rebar3/releases/download/3.22.1/rebar3 && \
     chmod +x rebar3 && \
     mv rebar3 /usr/local/bin/rebar3
 
@@ -86,7 +86,7 @@ ENV PATH=/root/gradle/bin:$PATH
 
 #install go
 WORKDIR /go
-RUN wget https://storage.googleapis.com/golang/go$GO_LANG_VERSION.linux-amd64.tar.gz -O go.tar.gz && tar --strip-components=1 -xf go.tar.gz && rm -f go.tar.gz
+RUN wget https://go.dev/dl/go$GO_LANG_VERSION.linux-amd64.tar.gz -O go.tar.gz && tar --strip-components=1 -xf go.tar.gz && rm -f go.tar.gz
 ENV GOROOT /go
 ENV PATH=$PATH:/go/bin
 
@@ -133,7 +133,7 @@ RUN curl -1sLf 'https://dl.cloudsmith.io/public/rabbitmq/rabbitmq-erlang/setup.d
 RUN apt -q update && apt install -y erlang && rm -rf /var/lib/apt/lists/*
 # Install Elixir
 WORKDIR /tmp/elixir-build
-RUN git clone https://github.com/elixir-lang/elixir.git
+RUN git clone --depth 1 --branch v1.16.3 https://github.com/elixir-lang/elixir.git
 WORKDIR elixir
 RUN make && make install
 WORKDIR /

@@ -30,8 +30,14 @@ Gem::Specification.new do |s|
     'Jeff Jun'
   ]
 
-  s.email       = ['labs-commoncode@pivotal.io']
-  s.homepage    = 'https://github.com/pivotal/LicenseFinder'
+  s.email       = ['mike.dalessio@gmail.com']
+  s.homepage    = 'https://github.com/sparklemotion/license_finder'
+  s.metadata    = {
+    'bug_tracker_uri' => 'https://github.com/sparklemotion/license_finder/issues',
+    'changelog_uri' => 'https://github.com/sparklemotion/license_finder/blob/main/CHANGELOG.md',
+    'source_code_uri' => 'https://github.com/sparklemotion/license_finder',
+    'rubygems_mfa_required' => 'true'
+  }
   s.summary     = "Audit the OSS licenses of your application's dependencies."
 
   s.description = <<-DESCRIPTION

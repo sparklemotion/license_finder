@@ -1,5 +1,7 @@
 # License Finder
 
+License Finder now lives here, forked from [pivotal/LicenseFinder](https://github.com/pivotal/LicenseFinder), which nobody maintains. See [pivotal/LicenseFinder#1073](https://github.com/pivotal/LicenseFinder/issues/1073) for the background.
+
 [![Code Climate](https://codeclimate.com/github/pivotal/LicenseFinder.png)](https://codeclimate.com/github/pivotal/LicenseFinder)
 
 Build status
@@ -14,7 +16,7 @@ detect the licenses of the packages in them, compare those licenses
 against a user-defined list of permitted licenses,
 and give you an actionable exception report.
 
-* code: https://github.com/pivotal/LicenseFinder
+* code: https://github.com/sparklemotion/license_finder
 * ci: https://norsk.cf-app.com/teams/main/pipelines/LicenseFinder
 * docker: [licensefinder/license_finder](https://hub.docker.com/r/licensefinder/license_finder/)
   * the docker image contains all the package managers needed to run `license_finder`
@@ -61,7 +63,7 @@ adding the following to your `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
-  - repo: https://github.com/pivotal/LicenseFinder
+  - repo: https://github.com/sparklemotion/license_finder
     rev: v7.1.0 # You probably want the latest tag.
     hooks:
       - id: license-finder
@@ -144,7 +146,7 @@ command.
 ### Docker
 
 If you have docker installed, try using the included `dlf` script (potentially
-symlinked to be in your path via `ln -s LicenseFinder/dlf /usr/local/bin` or
+symlinked to be in your path via `ln -s license_finder/dlf /usr/local/bin` or
 whatever method you prefer). This will run any commands passed to it inside a
 pre-provisioned Docker container to maintain consistent versions of all the
 package managers. For example,
@@ -170,7 +172,7 @@ If it does not, ensure the command is not quoted.
 Note that the docker image will run the gem which is installed within it.
 So the docker image tagged `7.0.0` will run *License Finder Version 7.0.0*
 
-See the [contributing guide](https://github.com/pivotal/LicenseFinder/blob/master/CONTRIBUTING.md) for information on development. 
+See the [contributing guide](https://github.com/sparklemotion/license_finder/blob/main/CONTRIBUTING.md) for information on development. 
 
 ### Activation
 
@@ -331,7 +333,7 @@ explicitly declare a license, yarn indicates that it has inferred the license ba
 on some keywords in other files by appending an asterisk to the license name. If you
 see a * at the end of the license name, this is intended.
 
-See [CONTRIBUTING.md](https://github.com/pivotal/LicenseFinder/blob/master/CONTRIBUTING.md#adding-reports)
+See [CONTRIBUTING.md](https://github.com/sparklemotion/license_finder/blob/main/CONTRIBUTING.md#adding-reports)
 for advice about adding and customizing reports.
 
 
@@ -546,7 +548,7 @@ licenseConfigurations := Set("compile", "provided")
 
 ## Upgrading
 
-To upgrade to `license_finder` version >= 6.0, you have to replace the terminology `whitelist` with `permit` and  `blacklist` with `restrict` in your `dependency_decisions.yml`. See [Changelog](https://github.com/pivotal/LicenseFinder/blob/master/CHANGELOG.md#600--2020-01-22) for more details.
+To upgrade to `license_finder` version >= 6.0, you have to replace the terminology `whitelist` with `permit` and  `blacklist` with `restrict` in your `dependency_decisions.yml`. See [Changelog](https://github.com/sparklemotion/license_finder/blob/main/CHANGELOG.md#600--2020-01-22) for more details.
 
 To upgrade from `license_finder` version 1.2 to 2.0, see
 [`license_finder_upgrade`](https://github.com/mainej/license_finder_upgrade).
@@ -584,12 +586,12 @@ And save a `LICENSE` file which contains your license text in your repo.
 ## Support
 
 * Send an email to the list: [license-finder@googlegroups.com](license-finder@googlegroups.com)
-* View the project backlog at Pivotal Tracker: [https://www.pivotaltracker.com/n/projects/234851](https://www.pivotaltracker.com/n/projects/234851)
+* Report bugs and request features at [GitHub Issues](https://github.com/sparklemotion/license_finder/issues)
 
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/pivotal/LicenseFinder/blob/master/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/sparklemotion/license_finder/blob/main/CONTRIBUTING.md).
 
 
 ## License

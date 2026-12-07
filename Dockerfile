@@ -133,7 +133,7 @@ RUN curl -1sLf 'https://dl.cloudsmith.io/public/rabbitmq/rabbitmq-erlang/setup.d
 RUN apt -q update && apt install -y erlang && rm -rf /var/lib/apt/lists/*
 # Install Elixir
 WORKDIR /tmp/elixir-build
-RUN git clone https://github.com/elixir-lang/elixir.git
+RUN git clone --branch v1.16.3 --depth 1 https://github.com/elixir-lang/elixir.git
 WORKDIR elixir
 RUN make && make install
 WORKDIR /

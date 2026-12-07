@@ -53,7 +53,7 @@ ENV PATH=$PATH:$JAVA_HOME/bin
 RUN java -version
 
 # install rebar3
-RUN curl -o rebar3 https://s3.amazonaws.com/rebar3/rebar3 && \
+RUN curl -fL -o rebar3 https://github.com/erlang/rebar3/releases/download/3.23.0/rebar3 && \
     chmod +x rebar3 && \
     mv rebar3 /usr/local/bin/rebar3
 

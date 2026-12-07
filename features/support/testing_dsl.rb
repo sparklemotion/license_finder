@@ -621,7 +621,8 @@ module LicenseFinder
 
       def install
         ::Bundler.with_original_env do
-          shell_out('bundle install --path="vendor/bundle"')
+          shell_out('bundle config set --local path vendor/bundle')
+          shell_out('bundle install')
         end
       end
 

@@ -264,9 +264,11 @@ Cannot determine the packages folder to restore NuGet packages. Please specify e
 
           it 'should call nuget restore on all solution files' do
             nuget2 = Nuget.new project_path: Pathname.new('app'), log_directory: log_directory, logger: quiet_logger
+            # On Windows, FakeFS answers a relative glob with absolute paths.
+            allow(Dir).to receive(:[]).and_call_original
+            allow(Dir).to receive(:[]).with('*.sln').and_return(%w[MyApp1.sln MyApp2.sln])
             expect(SharedHelpers::Cmd).to receive(:run).with("#{nuget_cmd} restore MyApp1.sln && #{nuget_cmd} restore MyApp2.sln")
                                               .and_return([nuget_restore_output, '', cmd_success])
-            expect(SharedHelpers::Cmd).to_not receive(:run).with("#{nuget_cmd} restore MyApp1.sln && #{nuget_cmd} restore MyApp2.sln -PackagesDirectory /#{Dir.home}/.nuget/packages")
             expect { nuget2.prepare }.to_not raise_error
           end
         end

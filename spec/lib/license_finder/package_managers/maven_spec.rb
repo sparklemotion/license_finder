@@ -43,10 +43,11 @@ module LicenseFinder
 
       it 'uses the maven wrapper, if present' do
         subject = Maven.new(project_path: Pathname('features/fixtures/maven-wrapper'))
-        allow(SharedHelpers::Cmd).to receive(:run).with('features/fixtures/maven-wrapper/mvnw org.codehaus.mojo:license-maven-plugin:download-licenses').and_return(['', '', cmd_success])
-        allow(SharedHelpers::Cmd).to receive(:run).with('features/fixtures/maven-wrapper/mvnw help:evaluate -Dexpression=settings.localRepository -q -DforceStdout').and_return(['', '', cmd_success])
+        wrapper = Platform.windows? ? 'features/fixtures/maven-wrapper/mvnw.cmd' : 'features/fixtures/maven-wrapper/mvnw'
+        allow(SharedHelpers::Cmd).to receive(:run).with("#{wrapper} org.codehaus.mojo:license-maven-plugin:download-licenses").and_return(['', '', cmd_success])
+        allow(SharedHelpers::Cmd).to receive(:run).with("#{wrapper} help:evaluate -Dexpression=settings.localRepository -q -DforceStdout").and_return(['', '', cmd_success])
         expect(Dir).to receive(:chdir).twice.with(Pathname('features/fixtures/maven-wrapper')).and_call_original
-        expect(subject.package_management_command).to eq('features/fixtures/maven-wrapper/mvnw').or eq('features/fixtures/maven-wrapper/mvnw.cmd')
+        expect(subject.package_management_command).to eq(wrapper)
         subject.current_packages
       end
 

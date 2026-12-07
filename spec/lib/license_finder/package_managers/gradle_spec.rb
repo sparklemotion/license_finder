@@ -199,6 +199,9 @@ BUILD SUCCESSFUL in 0s
     describe '#project_root??' do
       include FakeFS::SpecHelpers
 
+      let(:gradle_command) { Platform.windows? ? 'gradle.bat' : 'gradle' }
+      let(:properties_command) { "#{gradle_command} -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '" }
+
       context 'when dealing with root gradle project' do
         context "when there's a build.gradle" do
           it 'returns true' do
@@ -206,7 +209,7 @@ BUILD SUCCESSFUL in 0s
               FileUtils.mkdir_p '/fake/path'
               FileUtils.touch '/fake/path/build.gradle'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with(properties_command).and_call_original
 
               expect(subject.project_root?).to be true
             end
@@ -217,7 +220,7 @@ BUILD SUCCESSFUL in 0s
           it 'returns false' do
             FakeFS do
               FileUtils.mkdir_p '/fake/path'
-              expect(SharedHelpers::Cmd).not_to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '")
+              expect(SharedHelpers::Cmd).not_to receive(:run).with(properties_command)
               expect(subject.project_root?).to be false
             end
           end
@@ -229,7 +232,7 @@ BUILD SUCCESSFUL in 0s
               FileUtils.mkdir_p '/fake/path'
               FileUtils.touch '/fake/path/build.gradle.kts'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with(properties_command).and_call_original
 
               expect(subject.project_root?).to be true
             end
@@ -245,7 +248,7 @@ BUILD SUCCESSFUL in 0s
               end
               FileUtils.touch '/fake/path/build-alt.gradle'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with(properties_command).and_call_original
 
               expect(subject.project_root?).to be true
             end
@@ -259,7 +262,7 @@ BUILD SUCCESSFUL in 0s
             FileUtils.mkdir_p '/fake/path'
             FileUtils.touch '/fake/path/build.gradle'
 
-            expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '")
+            expect(SharedHelpers::Cmd).to receive(:run).with(properties_command)
                                             .and_return(["parent: root project 'parent-gradle-project'\n", nil, cmd_success])
             expect(subject.project_root?).to eq(false)
           end
@@ -272,9 +275,9 @@ BUILD SUCCESSFUL in 0s
             FileUtils.mkdir_p '/fake/path'
             FileUtils.touch '/fake/path/build.gradle'
 
-            expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_return([nil, 'error', cmd_failure])
+            expect(SharedHelpers::Cmd).to receive(:run).with(properties_command).and_return([nil, 'error', cmd_failure])
 
-            expect { subject.project_root? }.to raise_error(%r{Command 'gradle -Dorg.gradle.jvmargs=-Xmx6144m properties \| grep 'parent: '' failed to execute in /fake/path: error})
+            expect { subject.project_root? }.to raise_error("Command '#{properties_command}' failed to execute in /fake/path: error")
           end
         end
       end

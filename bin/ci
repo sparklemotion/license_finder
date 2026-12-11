@@ -4,7 +4,7 @@
 #
 #   bin/ci                   # bin/setup, then the specs and all the features
 #   bin/ci spec              # bin/setup, then the specs
-#   bin/ci features          # bin/setup, then the features
+#   bin/ci features [SHARD]  # bin/setup, then the features, or one shard of them (see features/shards.yml)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,10 +12,11 @@ suite="${1:-all}"
 case "${suite}" in
   all|spec|features) ;;
   *)
-    echo "usage: bin/ci [spec | features]" >&2
+    echo "usage: bin/ci [spec | features [SHARD]]" >&2
     exit 2
     ;;
 esac
+export FEATURES_SHARD="${2:-}"
 
 bin/setup
 

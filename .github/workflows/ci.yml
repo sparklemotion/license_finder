@@ -173,9 +173,23 @@ jobs:
               mise exec "ruby@${RUBY_UNDER_TEST}" -- bin/ci spec
             '
 
-  # The features run on the toolchain image's own Ruby.
+  feature-shards:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - *checkout
+      - id: list
+        run: ruby -ryaml -rjson -e 'puts "shards=#{JSON.dump(YAML.load_file("features/shards.yml").keys + ["other"])}"' >> "$GITHUB_OUTPUT"
+
+  # The features run on the toolchain image's own Ruby, one job per shard in features/shards.yml.
   features:
-    needs: toolchain-image
+    needs: [toolchain-image, feature-shards]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.feature-shards.outputs.shards) }}
+    name: features (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -189,11 +203,13 @@ jobs:
       - *load-image
       - *login
       - *pull-image
-      - name: bin/ci features
+      - name: bin/ci features ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           docker run --rm \
             --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0='*' \
             --volume "${GITHUB_WORKSPACE}:/tmp/build/LicenseFinder" \
             --workdir /tmp/build/LicenseFinder \
             "${IMAGE}" \
-            bin/ci features
+            bin/ci features "${SHARD}"

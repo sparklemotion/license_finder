@@ -20,6 +20,7 @@ docker run --rm -it -v "$PWD:/LicenseFinder" -w /LicenseFinder -e GIT_CONFIG_COU
 The `GIT_CONFIG_*` variables let git, which runs as root in the container, read your checkout.
 `bin/ci` runs `bin/setup`, then the unit tests (`rake spec`) and the feature tests (`rake features`).
 `bin/ci spec` runs only the unit tests, and `bin/ci features` only the feature tests.
+CI runs the feature tests in parallel shards, which `features/shards.yml` defines; `bin/ci features SHARD` runs one of them.
 
 The image runs License Finder on its own Ruby. To run the tests on another Ruby, install it with mise:
 

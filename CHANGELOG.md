@@ -4,11 +4,8 @@
 
 ### Dependencies
 
-* Allow `rubyzip` 3.x so applications can upgrade to a version that fixes [CVE-2026-85396](https://github.com/advisories/GHSA-47m2-wp7j-p9vc). Versions 1.x and 2.x are still allowed for Ruby older than 3.0. - [#152](https://github.com/sparklemotion/license_finder/pull/152) - @eqladios
-
-### Fixed
-
 * Declare the `logger` dependency. On Ruby 4.0, where `logger` is no longer a default gem, `license_finder` failed at startup with `cannot load such file -- logger` unless another gem in the bundle depended on `logger`. - [#160](https://github.com/sparklemotion/license_finder/pull/160) - @viktorianer
+* Allow `rubyzip` 3.x so applications can upgrade to a version that fixes [CVE-2026-85396](https://github.com/advisories/GHSA-47m2-wp7j-p9vc). Versions 1.x and 2.x are still allowed for Ruby older than 3.0. - [#152](https://github.com/sparklemotion/license_finder/pull/152) - @eqladios
 
 ## [7.2.2] / 2026-12-11
 

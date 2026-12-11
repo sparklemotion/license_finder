@@ -264,12 +264,7 @@ module LicenseFinder
       auth_header = resolve_authorization(auth)
       header['Authorization'] = auth_header if auth_header
 
-      # ruby < 2.5.0 URI.open is private
-      if Gem::Version.new(RUBY_VERSION) < Gem::Version.new('2.5.0')
-        open(uri, header)
-      else
-        URI.open(uri, header)
-      end
+      URI.open(uri, header)
     end
 
     def resolve_authorization(auth)

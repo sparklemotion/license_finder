@@ -34,11 +34,7 @@ module LicenseFinder
     end
 
     def package_url
-      meta = if Gem::Version.new(RUBY_VERSION) < Gem::Version.new('2.5.0')
-               JSON.parse(open("https://registry.bower.io/packages/#{CGI.escape(name)}").read)
-             else
-               JSON.parse(URI.open("https://registry.bower.io/packages/#{CGI.escape(name)}").read)
-             end
+      meta = JSON.parse(URI.open("https://registry.bower.io/packages/#{CGI.escape(name)}").read)
       meta['url']
     end
   end

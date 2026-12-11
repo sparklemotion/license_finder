@@ -1,5 +1,8 @@
+plugins:
+  - rubocop-performance
+
 AllCops:
-  TargetRubyVersion: 2.6.0
+  TargetRubyVersion: 3.2
   Exclude:
     - 'lib/license_finder/reports/**/*'
     - 'features/fixtures/**/*'
@@ -9,36 +12,36 @@ AllCops:
     - 'Gemfile'
 
 #Layout Cops
-HeredocIndentation:
+Layout/HeredocIndentation:
   Enabled: false
-EmptyLinesAroundArguments:
+Layout/EmptyLinesAroundArguments:
   Enabled: false
 
 #Linting Cops
-AmbiguousRegexpLiteral:
+Lint/AmbiguousRegexpLiteral:
   Enabled: false
 
 # Metrics Cops
-AbcSize:
+Metrics/AbcSize:
   Max: 35
-BlockLength:
+Metrics/BlockLength:
   Enabled: false # TODO: enable and refactor long methods
 #  ExcludedMethods: ['describe', 'context', 'it', 'shared_examples']  # uncomment once enabled
-ClassLength:
+Metrics/ClassLength:
   Enabled: false
-CyclomaticComplexity:
+Metrics/CyclomaticComplexity:
   Max: 15
-PerceivedComplexity:
+Metrics/PerceivedComplexity:
   Max: 15
-LineLength:
+Layout/LineLength:
   Max: 200
-MethodLength:
+Metrics/MethodLength:
   Enabled: false
-ModuleLength:
+Metrics/ModuleLength:
   Enabled: false
 
 # Security Cops
-YAMLLoad:
+Security/YAMLLoad:
   Enabled: false
 Security/Open:
   Enabled: false
@@ -66,16 +69,16 @@ Layout/MultilineMethodCallIndentation:
     Enabled: false
 Lint/EmptyFile:
   Enabled: false
-DoubleNegation:
+Style/DoubleNegation:
   Enabled: false
-Documentation:
+Style/Documentation:
   Enabled: false
-FileName:
+Naming/FileName:
   Exclude:
     - '**/Rakefile'
     - '**/Gemfile'
     - '**/Podfile'
-ModuleFunction:
+Style/ModuleFunction:
   Enabled: false
   EnforcedStyle: extend_self
 # Custom ERB Template needs the to_s

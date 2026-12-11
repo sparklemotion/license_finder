@@ -3,7 +3,7 @@
 version = File.read(File.expand_path('VERSION', __dir__)).strip
 
 Gem::Specification.new do |s|
-  s.required_ruby_version = '>= 2.6.0'
+  s.required_ruby_version = '>= 3.2.0'
   s.name        = 'license_finder'
   s.version     = version
 
@@ -52,6 +52,7 @@ Gem::Specification.new do |s|
   s.add_dependency 'bundler'
   s.add_dependency 'csv', '~> 3.2'
   s.add_dependency 'logger'
+  s.add_dependency 'rexml', '~> 3.2'
   s.add_dependency 'rubyzip', '>=1', '<4'
   s.add_dependency 'thor', '~> 1.2'
   s.add_dependency 'tomlrb', '>= 1.3', '< 2.1'
@@ -70,8 +71,8 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'rake', '~> 13.1.0'
   s.add_development_dependency 'rspec', '~> 3'
   s.add_development_dependency 'rspec-its', '~> 1.3.0'
-  s.add_development_dependency 'rubocop', '~> 1.60.2'
-  s.add_development_dependency 'rubocop-performance', '~> 1.20.2'
+  s.add_development_dependency 'rubocop', '~> 1.93.0'
+  s.add_development_dependency 'rubocop-performance', '~> 1.27.0'
   s.add_development_dependency 'webmock', '~> 3.14'
 
   s.add_development_dependency 'nokogiri', '~>1.10'

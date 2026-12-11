@@ -2,7 +2,7 @@ plugins:
   - rubocop-performance
 
 AllCops:
-  TargetRubyVersion: 2.6.0
+  TargetRubyVersion: 3.2
   Exclude:
     - 'lib/license_finder/reports/**/*'
     - 'features/fixtures/**/*'

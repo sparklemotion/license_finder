@@ -1,5 +1,15 @@
 # `license_finder` CHANGELOG
 
+## Unreleased
+
+### Ruby support
+
+* Require Ruby 3.2 or later. Ruby 3.1 and older have reached end of life. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
+
+### Dependencies
+
+* Declare the `rexml` dependency. The `nuget` package manager and the JUnit report use it, and `rexml` is a bundled gem, not a default gem, on Ruby 3.0 and later. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
+
 ## [7.2.3] / 2026-12-11
 
 ### Dependencies

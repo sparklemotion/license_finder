@@ -4,7 +4,7 @@ image_resource:
   type: registry-image
   source:
     repository: ruby
-    tag: 3.2.3
+    tag: 3.3.14
     username: ((license-finder-docker-username))
     password: ((license-finder-docker-password))
 

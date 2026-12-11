@@ -2,7 +2,6 @@
 
 require 'spec_helper'
 require 'fakefs/spec_helpers'
-require 'set'
 
 module LicenseFinder
   describe Dotnet do

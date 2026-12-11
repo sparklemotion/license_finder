@@ -1,0 +1,31 @@
+# CI runs the features in parallel, one job per shard.
+# A shard lists feature specs by path under features/features.
+# Each feature spec may appear in one shard only. "other" is reserved: it runs every feature spec that no shard lists.
+diff:
+  - report/diff_spec.rb
+python:
+  - package_managers/conan_spec.rb
+  - package_managers/conda_spec.rb
+  - package_managers/pip_spec.rb
+  - package_managers/pipenv_spec.rb
+cli-and-configure:
+  - cli/cli_spec.rb
+  - configure/*_spec.rb
+jvm:
+  - package_managers/gradle_spec.rb
+  - package_managers/maven_spec.rb
+  - package_managers/sbt_spec.rb
+go:
+  - package_managers/dep_spec.rb
+  - package_managers/glide_spec.rb
+  - package_managers/go_modules_spec.rb
+  - package_managers/godep_spec.rb
+  - package_managers/govendor_spec.rb
+  - package_managers/gvt_spec.rb
+  - package_managers/trash_spec.rb
+reports:
+  - report/composite_spec.rb
+  - report/csv_spec.rb
+  - report/html_spec.rb
+  - report/java_groups_spec.rb
+  - report/subproject_spec.rb

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Installs the gems that the tests need into the current Ruby.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+set -x
+gem install bundler --conservative --no-document
+bundle install

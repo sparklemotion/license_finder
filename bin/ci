@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Runs the tests. The features need every package manager that license_finder supports,
+# so run this in the toolchain image (see CONTRIBUTING.md).
+#
+#   bin/ci                   # bin/setup, then the specs and all the features
+#   bin/ci spec              # bin/setup, then the specs
+#   bin/ci features [SHARD]  # bin/setup, then the features, or one shard of them (see features/shards.yml)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+suite="${1:-all}"
+case "${suite}" in
+  all|spec|features) ;;
+  *)
+    echo "usage: bin/ci [spec | features [SHARD]]" >&2
+    exit 2
+    ;;
+esac
+export FEATURES_SHARD="${2:-}"
+
+bin/setup
+
+set -x
+ruby --version
+gem --version
+bundle --version
+
+# lib/license_finder.rb requires its files from the installed gem, and the features run its executable,
+# so install the gem from this checkout first.
+rake install
+
+if [[ "${suite}" != "features" ]]; then
+  rake spec
+fi
+
+if [[ "${suite}" != "spec" ]]; then
+  rake features
+fi

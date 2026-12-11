@@ -10,17 +10,23 @@
 
 ## Running Tests
 
-You can use the [LicenseFinder docker image](https://hub.docker.com/r/licensefinder/license_finder/) to run the tests by using the `dlf` script.
-There are 2 sets of tests to run in order to confirm that License Finder is working as intended:
+The tests need every package manager that License Finder supports, so run them in the toolchain image, which is the `toolchain` stage of the `Dockerfile`:
 
 ```
-./dlf rake spec
-./dlf bundle exec rake features
+docker build --target toolchain -t license_finder-toolchain .
+docker run --rm -it -v "$PWD:/LicenseFinder" -w /LicenseFinder -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/LicenseFinder license_finder-toolchain bin/ci
 ```
 
-The `spec` task runs all the unit test and the `features` task will run all the feature test.
-Note that the feature test needs to be wrapped in `bundle exec`, or else it
-will use the gem version installed inside the docker image.
+The `GIT_CONFIG_*` variables let git, which runs as root in the container, read your checkout.
+`bin/ci` runs `bin/setup`, then the unit tests (`rake spec`) and the feature tests (`rake features`).
+`bin/ci spec` runs only the unit tests, and `bin/ci features` only the feature tests.
+CI runs the feature tests in parallel shards, which `features/shards.yml` defines; `bin/ci features SHARD` runs one of them.
+
+The image runs License Finder on its own Ruby. To run the tests on another Ruby, install it with mise:
+
+```
+docker run --rm -it -v "$PWD:/LicenseFinder" -w /LicenseFinder -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/LicenseFinder license_finder-toolchain mise exec ruby@3.4 -- bin/ci spec
+```
 
 ## Useful Tips
 

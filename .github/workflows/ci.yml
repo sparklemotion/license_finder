@@ -116,48 +116,100 @@ jobs:
           path: ${{ runner.temp }}/image.tar
           retention-days: 1
 
-  ruby:
+  # The specs run on every supported Ruby. mise installs it in the toolchain image: a prebuilt binary for a release, a compiled one for "head".
+  spec:
     needs: toolchain-image
     strategy:
       fail-fast: false
       matrix:
-        ruby: ["3.2.3", "3.3.0", "3.4.13", "4.0.10", "ruby-head"]
-    name: ruby-${{ matrix.ruby }}
+        ruby: ["3.2", "3.3", "3.4", "4.0", "head"]
+    name: spec (${{ matrix.ruby }})
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: read
     env:
       IMAGE: ${{ needs.toolchain-image.outputs.image }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: needs.toolchain-image.outputs.build == 'artifact'
+      - &download-image
+        if: needs.toolchain-image.outputs.build == 'artifact'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docker-image
           path: ${{ runner.temp }}
-      - if: needs.toolchain-image.outputs.build == 'artifact'
+      - &load-image
+        if: needs.toolchain-image.outputs.build == 'artifact'
         run: docker load --input "${RUNNER_TEMP}/image.tar"
-      - if: needs.toolchain-image.outputs.can-push == 'true'
+      - &login
+        if: needs.toolchain-image.outputs.can-push == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - if: needs.toolchain-image.outputs.build != 'artifact'
+      - &pull-image
+        if: needs.toolchain-image.outputs.build != 'artifact'
         run: docker pull "${IMAGE}"
-      - name: ci/scripts/run-tests.sh
+      - name: bin/ci spec
         env:
-          RUBY_VERSION_UNDER_TEST: ${{ matrix.ruby }}
+          RUBY_UNDER_TEST: ${{ matrix.ruby == 'head' && 'ruby-dev' || matrix.ruby }}
         # The checkout belongs to the runner user, not root, so git in the container needs safe.directory.
         run: |
           docker run --rm \
-            --env RUBY_VERSION_UNDER_TEST \
+            --env RUBY_UNDER_TEST \
             --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0='*' \
             --volume "${GITHUB_WORKSPACE}:/tmp/build/LicenseFinder" \
-            --workdir /tmp/build \
+            --workdir /tmp/build/LicenseFinder \
             "${IMAGE}" \
-            ./LicenseFinder/ci/scripts/run-tests.sh
+            bash -ec '
+              mise install "ruby@${RUBY_UNDER_TEST}"
+              mise exec "ruby@${RUBY_UNDER_TEST}" -- gem install rubygems-update --no-document
+              mise exec "ruby@${RUBY_UNDER_TEST}" -- update_rubygems --no-document
+              mise exec "ruby@${RUBY_UNDER_TEST}" -- bin/ci spec
+            '
+
+  feature-shards:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - *checkout
+      - id: list
+        run: ruby -ryaml -rjson -e 'puts "shards=#{JSON.dump(YAML.load_file("features/shards.yml").keys + ["other"])}"' >> "$GITHUB_OUTPUT"
+
+  # The features run on the toolchain image's own Ruby, one job per shard in features/shards.yml.
+  features:
+    needs: [toolchain-image, feature-shards]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.feature-shards.outputs.shards) }}
+    name: features (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ${{ needs.toolchain-image.outputs.image }}
+    steps:
+      - *checkout
+      - *download-image
+      - *load-image
+      - *login
+      - *pull-image
+      - name: bin/ci features ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          docker run --rm \
+            --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0='*' \
+            --volume "${GITHUB_WORKSPACE}:/tmp/build/LicenseFinder" \
+            --workdir /tmp/build/LicenseFinder \
+            "${IMAGE}" \
+            bin/ci features "${SHARD}"

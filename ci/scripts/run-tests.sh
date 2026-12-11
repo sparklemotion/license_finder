@@ -17,6 +17,13 @@ pushd "$PROJECT_ROOT"
     rvm pkg install openssl
   fi
 
+  # rvm 1.29.12, the newest release, does not know Ruby 4.x, and builds ruby-head only from a Ruby 1.9 or 2.x.
+  if [[ $RUBY_VERSION_UNDER_TEST == "ruby-head" || $RUBY_VERSION_UNDER_TEST == 4.* ]]; then
+    curl -sSL https://rvm.io/mpapis.asc | gpg --import -
+    curl -sSL https://rvm.io/pkuczynski.asc | gpg --import -
+    rvm get master
+  fi
+
   rvm install --default $RUBY_VERSION_UNDER_TEST $DISABLE_BINARY $OPEN_SSL_FLAG
   ruby --version
 

@@ -10,6 +10,11 @@
 
 * Declare the `rexml` dependency. The `nuget` package manager and the JUnit report use it, and `rexml` is a bundled gem, not a default gem, on Ruby 3.0 and later. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
 
+### Docker image
+
+* The image runs License Finder on Ruby 4.0.10, up from 3.2.3. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
+* The image installs Ruby with [mise](https://mise.jdx.dev/) instead of rvm, so the `rvm` command is gone. To use another Ruby in the image, run `mise install ruby@VERSION` and `mise exec ruby@VERSION -- COMMAND`. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
+
 ## [7.2.3] / 2026-12-11
 
 ### Dependencies

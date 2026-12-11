@@ -7,7 +7,6 @@ ENV PIP3_INSTALL_VERSION 20.0.2
 ENV GO_LANG_VERSION 1.17.13
 ENV SBT_VERSION 1.3.3
 ENV GRADLE_VERSION 5.6.4
-ENV RUBY_VERSION 3.2.3
 ENV COMPOSER_ALLOW_SUPERUSER 1
 
 # programs needed for building
@@ -101,11 +100,8 @@ RUN mkdir /gopath && \
     go install github.com/kardianos/govendor@latest && \
     go clean -cache
 
-#install rvm and glide
-RUN apt-add-repository -y ppa:rael-gc/rvm && \
-    apt -q update && apt install -y rvm && \
-    /usr/share/rvm/bin/rvm install --default $RUBY_VERSION && \
-    apt install -y golang-glide && \
+#install glide
+RUN apt -q update && apt install -y golang-glide && \
     rm -rf /var/lib/apt/lists/*
 
 # install trash
@@ -113,9 +109,6 @@ RUN curl -Lo trash.tar.gz https://github.com/rancher/trash/releases/download/v0.
     tar xvf trash.tar.gz && \
     rm trash.tar.gz && \
     mv trash /usr/local/bin/
-
-# install bundler
-RUN bash -lc "gem update --system && gem install bundler"
 
 WORKDIR /tmp
 # Fix the locale
@@ -127,6 +120,7 @@ ENV LC_ALL=en_US.UTF-8
 
 # install Cargo
 RUN curl https://sh.rustup.rs -sSf | bash -ls -- -y --profile minimal
+ENV PATH=$PATH:/root/.cargo/bin
 
 #install mix
 RUN curl -1sLf 'https://dl.cloudsmith.io/public/rabbitmq/rabbitmq-erlang/setup.deb.sh' | bash
@@ -265,6 +259,18 @@ RUN yes | flutter doctor --android-licenses -v
 RUN flutter create --template=app ${TEMP}/app_sample \
     && flutter create --template=package ${TEMP}/package_sample \
     && flutter create --template=plugin ${TEMP}/plugin_sample
+
+# install mise, the Ruby that runs license_finder, and the libraries that mise needs to compile other Rubies
+ENV MISE_VERSION=v2026.12.6
+ENV RUBY_VERSION=4.0.10
+RUN apt -q update && apt install -y autoconf libffi-dev libgdbm-dev libreadline-dev libssl-dev libyaml-dev zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/* && \
+    curl -fsSL -o /usr/local/bin/mise "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-x64" && \
+    echo "78c52668fc94bc7e4b82a902f9a192f80296edd7a04990c4ff4da47d174ccdef  /usr/local/bin/mise" | sha256sum -c - && \
+    chmod +x /usr/local/bin/mise && \
+    mise install ruby@${RUBY_VERSION}
+ENV PATH=/root/.local/share/mise/installs/ruby/${RUBY_VERSION}/bin:$PATH
+RUN gem update --system && gem install bundler
 
 FROM toolchain
 

@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bundle install
-      - run: bundle exec rubocop --require rubocop-performance
+      - run: bundle exec rubocop
 
   # The toolchain image is the Dockerfile's "toolchain" stage, tagged by a hash of Dockerfile and swift-all-keys.asc.
   # Pull requests from forks and from Dependabot cannot push to GHCR, so when the image is missing they build it and pass it as an artifact.

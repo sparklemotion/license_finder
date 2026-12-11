@@ -1,6 +1,6 @@
 # `license_finder` CHANGELOG
 
-## Unreleased
+## [7.2.3] / 2026-12-11
 
 ### Dependencies
 

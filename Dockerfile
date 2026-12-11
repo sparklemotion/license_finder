@@ -1,4 +1,4 @@
-FROM ubuntu:jammy
+FROM ubuntu:jammy AS toolchain
 
 WORKDIR /tmp
 
@@ -265,6 +265,8 @@ RUN yes | flutter doctor --android-licenses -v
 RUN flutter create --template=app ${TEMP}/app_sample \
     && flutter create --template=package ${TEMP}/package_sample \
     && flutter create --template=plugin ${TEMP}/plugin_sample
+
+FROM toolchain
 
 # install license_finder
 COPY . /LicenseFinder

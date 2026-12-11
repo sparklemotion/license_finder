@@ -31,7 +31,7 @@ jobs:
       - if: steps.rubygems.outputs.published == 'false'
         uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
-          ruby-version: "3.2"
+          ruby-version: "3.3"
       - if: steps.rubygems.outputs.published == 'false'
         run: bundle install
       - if: steps.rubygems.outputs.published == 'false'

@@ -69,7 +69,7 @@ repos:
       - id: license-finder
 ```
 
-Running License Finder directly requires Ruby 2.6.0 or greater. If you have an
+Running License Finder directly requires Ruby 3.3.0 or greater. If you have an
 older version of Ruby installed, you can update via Homebrew:
 
 ```sh

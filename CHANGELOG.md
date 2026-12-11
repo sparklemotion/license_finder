@@ -1,5 +1,11 @@
 # `license_finder` CHANGELOG
 
+## Unreleased
+
+### Breaking change
+
+Drop support for end-of-life rubies by requiring Ruby 3.3 or greater. ([#167](https://github.com/sparklemotion/license_finder/pull/167))
+
 ## [7.2.3] / 2026-12-11
 
 ### Dependencies

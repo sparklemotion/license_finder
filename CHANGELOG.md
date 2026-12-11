@@ -1,5 +1,11 @@
 # `license_finder` CHANGELOG
 
+## Unreleased
+
+### Fixed
+
+* Declare the `logger` dependency. On Ruby 4.0, where `logger` is no longer a default gem, `license_finder` failed at startup with `cannot load such file -- logger` unless another gem in the bundle depended on `logger`. - [#160](https://github.com/sparklemotion/license_finder/pull/160) - @viktorianer
+
 ## [7.2.2] / 2026-12-11
 
 No functional changes since 7.2.1. Gemspec metadata has been updated to reflect the new home for this project, see below.

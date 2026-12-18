@@ -19,11 +19,11 @@ module LicenseFinder
       packages = dependencies.flat_map do |text|
         contents = CSV.parse(text, headers: true)
         contents.map do |row|
-          group_id, name, version = row['Dependency'].split('#').map(&:strip)
+          group_id, name, version_and_homepage = row['Dependency'].split('#').map(&:strip)
           spec = {
             'artifactId' => name,
             'groupId' => group_id,
-            'version' => version,
+            'version' => version_and_homepage.split.first,
             'licenses' => [{ 'name' => row['License'] }]
           }
 

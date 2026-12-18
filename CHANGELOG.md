@@ -9,6 +9,7 @@
 ### Fixed
 
 * `pub` finds the licenses of hosted packages that Flutter 3 caches in `hosted/pub.dev`. Before, it reported them as `unknown`. - [#182](https://github.com/sparklemotion/license_finder/pull/182)
+* `sbt` reports a dependency's version without the homepage that current `sbt-license-report` releases append to it. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Dependencies
 

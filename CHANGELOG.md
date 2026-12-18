@@ -10,6 +10,19 @@
 
 * Declare the `rexml` dependency. The `nuget` package manager and the JUnit report use it, and `rexml` is a bundled gem, not a default gem, on Ruby 3.0 and later. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
 
+### Removed
+
+* The `conan` package manager no longer supports Conan 1. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+
+### Changed
+
+* The `conan` package manager runs `conan install .` only when you pass `--prepare` or `--prepare-no-fail`, because `conan graph info` does not need it. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+
+### Fixed
+
+* The `conan` package manager supports Conan 2. Before, it reported no packages, or hung, on a Conan 2 project. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+* The `conan` package manager reports the license that each package's recipe declares, as `conan graph info` shows it. Before, it read a license file that the conanfile's `[imports]` section copied into the project, and Conan 2 has no `[imports]`. Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+
 ### Docker image
 
 * The image runs License Finder on Ruby 4.0.10, up from 3.2.3. - [#168](https://github.com/sparklemotion/license_finder/pull/168)

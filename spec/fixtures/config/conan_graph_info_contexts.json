@@ -1,0 +1,81 @@
+{
+  "graph": {
+    "root": {
+      "0": "myapp/1.2.3"
+    },
+    "nodes": {
+      "0": {
+        "ref": "myapp/1.2.3",
+        "id": "0",
+        "recipe": "Consumer",
+        "context": "host",
+        "test": false,
+        "name": "myapp",
+        "version": "1.2.3",
+        "license": "MIT",
+        "homepage": null,
+        "url": null
+      },
+      "2": {
+        "ref": "protobuf/5.27.0#99c5d5f87d1eea580a2234238020821b",
+        "id": "2",
+        "recipe": "Cache",
+        "context": "host",
+        "test": false,
+        "name": "protobuf",
+        "version": "5.27.0",
+        "license": "BSD-3-Clause",
+        "homepage": "https://github.com/protocolbuffers/protobuf",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "4": {
+        "ref": "cmake/4.5.1#60efa24751433668330c83a45b149047",
+        "id": "4",
+        "recipe": "Cache",
+        "context": "build",
+        "test": false,
+        "name": "cmake",
+        "version": "4.5.1",
+        "license": "BSD-3-Clause",
+        "homepage": "https://github.com/Kitware/CMake",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "6": {
+        "ref": "protobuf/5.27.0#99c5d5f87d1eea580a2234238020821b",
+        "id": "6",
+        "recipe": "Cache",
+        "context": "build",
+        "test": false,
+        "name": "protobuf",
+        "version": "5.27.0",
+        "license": "BSD-3-Clause",
+        "homepage": "https://github.com/protocolbuffers/protobuf",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "10": {
+        "ref": "cmake/3.30.1#6d832cf2d46f6ec969ca5ed5b41f91eb",
+        "id": "10",
+        "recipe": "Cache",
+        "context": "build",
+        "test": false,
+        "name": "cmake",
+        "version": "3.30.1",
+        "license": "BSD-3-Clause",
+        "homepage": "https://github.com/Kitware/CMake",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "11": {
+        "ref": "ninja/1.13.2#platform",
+        "id": "11",
+        "recipe": "Platform",
+        "context": "build",
+        "test": false,
+        "name": null,
+        "version": null,
+        "license": null,
+        "homepage": null,
+        "url": null
+      }
+    }
+  }
+}

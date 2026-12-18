@@ -141,20 +141,12 @@ RUN python3 -m venv /opt/conan && \
     conan profile detect
 
 # install NuGet (w. mono)
-# https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#macoslinux
-RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF &&\
-    echo "deb https://download.mono-project.com/repo/ubuntu stable-focal main" | tee /etc/apt/sources.list.d/mono-official-stable.list &&\
-    apt -q update && apt install -y mono-complete && rm -rf /var/lib/apt/lists/* &&\
-    curl -o "/usr/local/bin/nuget.exe" "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe" &&\
-    curl -o "/usr/local/bin/nugetv3.5.0.exe" "https://dist.nuget.org/win-x86-commandline/v3.5.0/nuget.exe"
+RUN apt -q update && apt install -y mono-devel && rm -rf /var/lib/apt/lists/* && \
+    curl -fo "/usr/local/bin/nuget.exe" "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe"
 
-# install dotnet core
-RUN wget -q https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb &&\
-    dpkg -i packages-microsoft-prod.deb &&\
-    rm packages-microsoft-prod.deb &&\
-    apt -q update &&\
-    apt install -y dotnet-sdk-6.0 dotnet-sdk-7.0 &&\
-    rm -rf /var/lib/apt/lists/*
+# install dotnet
+RUN apt -q update && apt install -y dotnet-sdk-10.0 && rm -rf /var/lib/apt/lists/* && \
+    dotnet --list-sdks | grep -q .
 
 # install PHP and Composer
 RUN apt -q update && apt install -y php-cli php-curl php-mbstring php-xml php-zip && rm -rf /var/lib/apt/lists/* &&\

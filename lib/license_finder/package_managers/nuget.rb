@@ -79,13 +79,7 @@ module LicenseFinder
     end
 
     def nuget_binary
-      legacy_vcproj = Dir['**/*.vcproj'].any?
-
-      if legacy_vcproj
-        '/usr/local/bin/nugetv3.5.0.exe'
-      else
-        '/usr/local/bin/nuget.exe'
-      end
+      '/usr/local/bin/nuget.exe'
     end
 
     def package_management_command

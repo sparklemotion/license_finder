@@ -19,6 +19,7 @@
 
 * The `conan` package manager no longer supports Conan 1. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * Remove the `govendor` package manager. `govendor` is deprecated in favor of Go modules, and it fails with Go 1.27. `--enabled-package-managers govendor`, or `govendor` in `enabled_package_managers`, now raises `Unsupported package manager: govendor`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* Remove NuGet 3.5.0, which `license_finder` used for projects with a `.vcproj` file. They use the current `nuget.exe`, like other projects. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Changed
 
@@ -44,6 +45,7 @@
 * The image installs conda from Miniforge instead of Miniconda. Its only channel is conda-forge, which needs no Anaconda terms of service. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's Erlang/OTP 27 instead of the RabbitMQ Cloudsmith repository's, Elixir 1.20.5, up from 1.16.3, and rebar3 3.28.1, up from 3.23.0. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's PHP 8.5 instead of PHP 7.4 from the ondrej PPA. It no longer sets `TZ`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Ubuntu's .NET 10 SDK. The .NET 6 and 7 SDKs that it replaces did not run in the image. A project that pins an older SDK in `global.json` needs a `rollForward` policy. The image has Ubuntu's Mono instead of the Mono project's. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

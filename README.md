@@ -26,7 +26,7 @@ and give you an actionable exception report.
 | C++, C       | conan           | 2.35.0 |
 | Node.js      | npm             | 11.21.3 |
 | Bower        | bower           | 1.8.14 |
-| Nuget (without license discovery) | nuget           | 4.7.1.5393 |
+| Nuget (without license discovery) | nuget           | 8.0.1 |
 | Godep        | Godep           | 80 |
 | Go workspace | Go lang         | 1.27.5 |
 | Go modules   | Go lang         | 1.27.5 |

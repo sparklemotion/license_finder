@@ -201,22 +201,9 @@ module LicenseFinder
       end
 
       describe '.package_management_command' do
-        context 'no .vcproj file found' do
-          it 'returns the correct package management command' do
-            nuget = Nuget.new project_path: Pathname.new('app')
-            expect(nuget.package_management_command).to eq(nuget_cmd)
-          end
-        end
-
-        context '.vcproj file found' do
-          include FakeFS::SpecHelpers
-
-          it 'returns the correct package management command' do
-            FileUtils.mkdir_p 'app'
-            FileUtils.touch 'app/legacy-project.vcproj'
-            nuget = Nuget.new project_path: Pathname.new('app')
-            expect(nuget.package_management_command).to eq(nuget_legacy_cmd)
-          end
+        it 'returns the correct package management command' do
+          nuget = Nuget.new project_path: Pathname.new('app')
+          expect(nuget.package_management_command).to eq(nuget_cmd)
         end
       end
 
@@ -344,7 +331,6 @@ Cannot determine the packages folder to restore NuGet packages. Please specify e
       end
 
       let(:nuget_cmd) { 'mono /usr/local/bin/nuget.exe' }
-      let(:nuget_legacy_cmd) { 'mono /usr/local/bin/nugetv3.5.0.exe' }
       let(:nuget_check) { 'which mono && ls /usr/local/bin/nuget.exe' }
       let(:nuget_location) { "/usr/local/mono\n/usr/local/bin/nuget.exe" }
 
@@ -357,7 +343,6 @@ Cannot determine the packages folder to restore NuGet packages. Please specify e
       end
 
       let(:nuget_cmd) { 'nuget' }
-      let(:nuget_legacy_cmd) { 'nuget' }
       let(:nuget_check) { 'where nuget' }
       let(:nuget_location) { 'C:\\ProgramData\\chocolatey\\bin\\NuGet.exe' }
 

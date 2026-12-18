@@ -10,6 +10,8 @@
 
 * `pub` finds the licenses of hosted packages that Flutter 3 caches in `hosted/pub.dev`. Before, it reported them as `unknown`. - [#182](https://github.com/sparklemotion/license_finder/pull/182)
 * `sbt` reports a dependency's version without the homepage that current `sbt-license-report` releases append to it. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The `conan` package manager supports Conan 2. Before, it reported no packages, or hung, on a Conan 2 project. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+* The `conan` package manager reports the license that each package's recipe declares, as `conan graph info` shows it. Before, it read a license file that the conanfile's `[imports]` section copied into the project, and Conan 2 has no `[imports]`. Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 
 ### Dependencies
 
@@ -24,11 +26,6 @@
 ### Changed
 
 * The `conan` package manager runs `conan install .` only when you pass `--prepare` or `--prepare-no-fail`, because `conan graph info` does not need it. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
-
-### Fixed
-
-* The `conan` package manager supports Conan 2. Before, it reported no packages, or hung, on a Conan 2 project. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
-* The `conan` package manager reports the license that each package's recipe declares, as `conan graph info` shows it. Before, it read a license file that the conanfile's `[imports]` section copied into the project, and Conan 2 has no `[imports]`. Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 
 ### Docker image
 

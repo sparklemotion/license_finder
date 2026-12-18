@@ -37,6 +37,6 @@ describe 'Gradle Dependencies' do
   specify 'are shown in reports for a project with an kotlin build.gradle.kts file' do
     LicenseFinder::TestingDSL::KtsBuildFileGradleProject.create
     java_developer.run_license_finder('kts-build-file-gradle')
-    expect(java_developer).to be_seeing_line 'kotlin-stdlib, 1.2.61, "Apache 2.0"'
+    expect(java_developer).to be_seeing_line 'kotlin-stdlib, 2.5.0, "Apache 2.0"'
   end
 end

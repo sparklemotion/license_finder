@@ -21,7 +21,6 @@ go:
   - package_managers/glide_spec.rb
   - package_managers/go_modules_spec.rb
   - package_managers/godep_spec.rb
-  - package_managers/govendor_spec.rb
   - package_managers/gvt_spec.rb
   - package_managers/trash_spec.rb
 reports:

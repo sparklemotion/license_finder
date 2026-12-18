@@ -39,6 +39,12 @@ Apache,\"Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0
         ]
       end
 
+      it 'reads the version from a dependency that ends with its homepage' do
+        stub_license_report('BSD,BSD 3-Clause (http://www.scala-lang.org/license.html),org.scala-lang # scala-library # 2.12.3 (http://www.scala-lang.org/),')
+
+        expect(sbt.current_packages.map { |p| [p.name, p.version] }).to eq [['scala-library', '2.12.3']]
+      end
+
       context 'when include groups is set' do
         let(:sbt) { Sbt.new(options.merge(project_path: Pathname.new('/fake/path'), sbt_include_groups: true)) }
 

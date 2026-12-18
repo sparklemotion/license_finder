@@ -90,7 +90,7 @@ To successfully run the test suite, you will need the following installed:
 - Gradle (requires Java)
 - Pip (requires python)
 - Rebar (requires erlang)
-- GoDep, GoWorkspace, govendor, Glide, Dep, and Gvt (requires golang)
+- GoDep, GoWorkspace, Glide, Dep, and Gvt (requires golang)
 - CocoaPods (requires ruby)
 - Bundler (requires ruby)
 - Carthage (requires homebrew)

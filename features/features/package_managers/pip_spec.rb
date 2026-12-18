@@ -15,6 +15,13 @@ describe 'Pip Dependencies' do
     expect(python_developer).to be_seeing_line 'rsa, 3.1.4, "Apache 2.0"'
   end
 
+  specify 'are installed by --prepare when they pin a package that Ubuntu installed' do
+    project = LicenseFinder::TestingDSL::PipProject.new
+    project.add_dep_installed_by_ubuntu
+    python_developer.run_license_finder(nil, '--prepare')
+    expect(python_developer).to be_seeing_line 'requests, 2.25.1, "Apache 2.0"'
+  end
+
   context 'when there are platform markers' do
     context 'when platform markers match the current system OS' do
       it 'should show up in the report' do

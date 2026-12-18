@@ -30,8 +30,9 @@ and give you an actionable exception report.
 | Godep        | Godep           | 80 |
 | Go workspace | Go lang         | 1.11.5 |
 | Go modules   | Go lang         | 1.14.3 |
-| Java         | maven           | 3.6.0 |
-| Java         | gradle          | 5.6.4 |
+| Java         | maven           | 3.9.12 |
+| Java         | gradle          | 8.14.3 |
+| Scala        | sbt             | 1.13.2 |
 
 ### Experimental project types
 
@@ -41,7 +42,6 @@ and give you an actionable exception report.
 * Golang (via `gvt`, `glide`,`dep`, `trash` and `govendor`)
 * JavaScript (via `yarn`)
 * C++/C (via `conan`)
-* Scala (via `sbt`)
 * Rust (via `cargo`)
 * PHP (via `composer`)
 * Python (via `Conda`, `pipenv`)
@@ -492,20 +492,18 @@ enabled_package_managers:
 
 ### Gradle Projects
 
-`license_finder` supports both Gradle 1.x and Gradle 2.x. You need to have installed
-the license-gradle-plugin in your project:
+`license_finder` supports Gradle 8. The license-gradle-plugin does not run on Gradle 9.
+You need to have installed the license-gradle-plugin in your project:
 [https://github.com/hierynomus/license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin)
 
-By default, `license_finder` will report on Gradle's "runtime" dependencies. If
-you want to generate a report for some other dependency configuration (e.g.
-Android projects will sometimes specify their meaningful dependencies in the
-"compile" group), you can specify it in your project's `build.gradle`:
+The plugin reports on the "runtime" dependency configuration by default, and Gradle 7
+removed it. Set the configuration to report on in your project's `build.gradle`:
 
 ```
 // Must come *after* applying the appropriate plugin from [https://github.com/hierynomus/license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin)
 
 downloadLicenses {
-  dependencyConfiguration "compile"
+  dependencyConfiguration "runtimeClasspath"
 }
 ```
 

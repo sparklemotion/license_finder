@@ -7,8 +7,10 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG PIP3_INSTALL_VERSION=20.0.2
 ARG NODE_MAJOR=26
 ARG GO_LANG_VERSION=1.17.13
-ARG SBT_VERSION=1.3.3
-ARG GRADLE_VERSION=5.6.4
+ARG SBT_VERSION=1.13.2
+ARG SBT_SHA256=074d603e6ffded274e59d90e717de785c6912538b477e84f2443124eecb65025
+ARG GRADLE_VERSION=8.14.3
+ARG GRADLE_SHA256=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # programs needed for building
@@ -37,16 +39,6 @@ RUN npm install -g yarn@1 bower pnpm && \
     echo '{ "allow_root": true }' > /root/.bowerrc && \
     yarn --version && bower --version && pnpm --version
 
-# install jdk 12
-RUN curl -L -o openjdk12.tar.gz https://download.java.net/java/GA/jdk12.0.2/e482c34c86bd4bf8b56c0b35558996b9/10/GPL/openjdk-12.0.2_linux-x64_bin.tar.gz && \
-    tar xvf openjdk12.tar.gz && \
-    rm openjdk12.tar.gz && \
-    mv jdk-12.0.2 /opt/ && \
-    rm /opt/jdk-12.0.2/lib/src.zip
-ENV JAVA_HOME=/opt/jdk-12.0.2
-ENV PATH=$PATH:$JAVA_HOME/bin
-RUN java -version
-
 # install rebar3
 RUN curl -fL -o rebar3 https://github.com/erlang/rebar3/releases/download/3.23.0/rebar3 && \
     chmod +x rebar3 && \
@@ -57,23 +49,29 @@ RUN apt -q update && apt install -y python3-pip && \
     rm -rf /var/lib/apt/lists/* && \
     python3 -m pip install pip==$PIP3_INSTALL_VERSION --upgrade
 
-# install maven
-RUN apt -q update && apt install -y maven && \
+# install jdk 21 and maven
+# Gradle 8.14 runs on Java 24 or older, so install JDK 21 and not Ubuntu's default JDK 25.
+RUN apt -q update && apt install -y openjdk-21-jdk-headless maven && \
     rm -rf /var/lib/apt/lists/*
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+RUN java -version
 
 # install sbt
 RUN mkdir -p /usr/local/share/sbt-launcher-packaging && \
     curl \
+    --fail \
     --retry 3 \
     --retry-delay 15 \
     --location "https://github.com/sbt/sbt/releases/download/v${SBT_VERSION}/sbt-${SBT_VERSION}.tgz" \
     --output "/tmp/sbt-${SBT_VERSION}.tgz" && \
+    echo "${SBT_SHA256}  /tmp/sbt-${SBT_VERSION}.tgz" | sha256sum -c - && \
     tar -xzf "/tmp/sbt-${SBT_VERSION}.tgz" -C /usr/local/share/sbt-launcher-packaging --strip-components=1 && \
     ln -s /usr/local/share/sbt-launcher-packaging/bin/sbt /usr/local/bin/sbt && \
     rm -f "/tmp/sbt-${SBT_VERSION}.tgz"
 
 # install gradle
-RUN curl -L -o gradle.zip https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip && \
+RUN curl -fL -o gradle.zip https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip && \
+    echo "${GRADLE_SHA256}  gradle.zip" | sha256sum -c - && \
     unzip -q gradle.zip && \
     rm gradle.zip && \
     mv gradle-$GRADLE_VERSION /root/gradle
@@ -273,7 +271,7 @@ FROM toolchain AS ci
 # On a 429, Maven waits up to 315 seconds for each file. Fail after one 5-second wait instead,
 # and stop a stalled download after 60 seconds instead of 30 minutes.
 ENV MAVEN_OPTS="-Dmaven.wagon.httpconnectionManager.maxBackoffSeconds=10 -Dmaven.wagon.rto=60000"
-# Gradle deletes the Gradle 5.2.1 distribution and caches after 30 days without use, and the image keeps their build-time dates.
+# Gradle deletes the Gradle 8.14.3 wrapper distribution and caches after 30 days without use, and the image keeps their build-time dates.
 RUN mkdir -p /root/.gradle && echo org.gradle.cache.cleanup=false >> /root/.gradle/gradle.properties
 COPY spec/fixtures/maven-with-subprojects /tmp/fixtures/maven-with-subprojects
 COPY spec/fixtures/gradle-with-subprojects /tmp/fixtures/gradle-with-subprojects

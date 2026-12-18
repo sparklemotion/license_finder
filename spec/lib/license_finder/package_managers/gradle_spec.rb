@@ -206,7 +206,8 @@ BUILD SUCCESSFUL in 0s
               FileUtils.mkdir_p '/fake/path'
               FileUtils.touch '/fake/path/build.gradle'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '")
+                                              .and_return(["parent: null\n", '', cmd_success])
 
               expect(subject.project_root?).to be true
             end
@@ -229,7 +230,8 @@ BUILD SUCCESSFUL in 0s
               FileUtils.mkdir_p '/fake/path'
               FileUtils.touch '/fake/path/build.gradle.kts'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '")
+                                              .and_return(["parent: null\n", '', cmd_success])
 
               expect(subject.project_root?).to be true
             end
@@ -245,7 +247,8 @@ BUILD SUCCESSFUL in 0s
               end
               FileUtils.touch '/fake/path/build-alt.gradle'
 
-              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '").and_call_original
+              expect(SharedHelpers::Cmd).to receive(:run).with("gradle -Dorg.gradle.jvmargs=-Xmx6144m properties | grep 'parent: '")
+                                              .and_return(["parent: null\n", '', cmd_success])
 
               expect(subject.project_root?).to be true
             end

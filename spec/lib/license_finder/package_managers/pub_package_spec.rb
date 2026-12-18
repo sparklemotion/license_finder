@@ -40,10 +40,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
                     .and_return(frameworks)
     end
 
-    def stub_license_md(hash = {})
+    def stub_license_md(hash)
       hash.each_key do |key|
-        license_pattern = project_path.join('.pub/hosted/pub.dartlang.org/', key, 'LICENSE*')
-        filename = project_path.join('.pub/hosted/pub.dartlang.org/', key, 'LICENSE')
+        allow(Dir).to receive(:glob)
+                        .with("*/#{key}", base: project_path.join('.pub/hosted'))
+                        .and_return(["pub.dartlang.org/#{key}"])
+
+        license_pattern = project_path.join('.pub/hosted/pub.dartlang.org', key, 'LICENSE*')
+        filename = project_path.join('.pub/hosted/pub.dartlang.org', key, 'LICENSE')
         allow(IO).to receive(:read)
                       .with(filename)
                       .and_return(hash[key])
@@ -92,6 +96,38 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 
         it 'handles no licenses' do
           expect(pub.current_packages.first.licenses.map(&:name)).to eq ['unknown']
+        end
+      end
+
+      context 'when the pub cache holds packages under more than one host' do
+        let(:pub_cache) { Pathname(Dir.mktmpdir) }
+        let(:deps) do
+          { 'packages' => [
+            { 'name' => 'from_flutter2', 'version' => '1.0.0', 'source' => 'hosted' },
+            { 'name' => 'from_flutter3', 'version' => '2.0.0', 'source' => 'hosted' }
+          ] }.to_json
+        end
+
+        before do
+          pub_cache.join('hosted/pub.dartlang.org/from_flutter2-1.0.0').mkpath
+          pub_cache.join('hosted/pub.dartlang.org/from_flutter2-1.0.0/LICENSE').write(new_bsd_common_text)
+          pub_cache.join('hosted/pub.dev/from_flutter3-2.0.0').mkpath
+          pub_cache.join('hosted/pub.dev/from_flutter3-2.0.0/LICENSE').write(new_bsd_common_text)
+
+          allow(File).to receive(:exist?).and_call_original
+          allow(File).to receive(:exist?).with('pubspec.lock').and_return(true)
+          allow(Dir).to receive(:glob).and_call_original
+          allow(SharedHelpers::Cmd).to receive(:run).with('flutter pub deps --json').and_return([deps, '', cmd_success])
+          allow(ENV).to receive(:[]).with('PUB_CACHE').and_return(pub_cache.to_s)
+        end
+
+        after { pub_cache.rmtree }
+
+        it 'finds the license of each package' do
+          expect(pub.current_packages.map { |p| [p.name, p.licenses.map(&:name)] }).to eq [
+            ['from_flutter2', ['New BSD']],
+            ['from_flutter3', ['New BSD']]
+          ]
         end
       end
     end

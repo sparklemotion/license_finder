@@ -30,6 +30,7 @@ and give you an actionable exception report.
 | Godep        | Godep           | 80 |
 | Go workspace | Go lang         | 1.27.5 |
 | Go modules   | Go lang         | 1.27.5 |
+| Dart, Flutter | pub            | Flutter 3.50.3 |
 | Java         | maven           | 3.9.12 |
 | Java         | gradle          | 8.14.3 |
 | Scala        | sbt             | 1.13.2 |
@@ -44,7 +45,6 @@ and give you an actionable exception report.
 * Rust (via `cargo`)
 * PHP (via `composer`)
 * Python (via `Conda`, `pipenv`)
-* Flutter (via `flutter pub`)
 
 ## Installation
 

@@ -47,6 +47,7 @@
 * The image has Ubuntu's PHP 8.5 instead of PHP 7.4 from the ondrej PPA. It no longer sets `TZ`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's .NET 10 SDK. The .NET 6 and 7 SDKs that it replaces did not run in the image. A project that pins an older SDK in `global.json` needs a `rollForward` policy. The image has Ubuntu's Mono instead of the Mono project's. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Swift 6.4.4, up from 5.8. It no longer sets the `SWIFT_SIGNING_KEY`, `SWIFT_PLATFORM`, `SWIFT_BRANCH`, `SWIFT_VERSION` or `SWIFT_WEBROOT` environment variables. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Flutter 3.50.3, up from 2.8.1. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

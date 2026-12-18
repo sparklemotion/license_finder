@@ -11,6 +11,6 @@ describe 'Pubspec Dependencies' do
   specify 'are shown in reports' do
     LicenseFinder::TestingDSL::FlutterProject.create
     flutter_developer.run_license_finder
-    expect(flutter_developer).to be_seeing_line 'device_info, 2.0.3, "New BSD"'
+    expect(flutter_developer).to be_seeing_line 'equatable, 3.0.0, MIT'
   end
 end

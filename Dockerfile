@@ -16,6 +16,8 @@ ARG CONAN_VERSION=2.35.0
 ARG MINIFORGE_VERSION=26.9.4-2
 ARG MINIFORGE_SHA256=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
 ARG SWIFT_VERSION=6.4.4
+ARG FLUTTER_VERSION=3.50.3
+ARG FLUTTER_SHA256=2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # programs needed for building
@@ -205,10 +207,11 @@ RUN set -e; \
 # install flutter
 ENV FLUTTER_HOME=/root/flutter
 RUN git config --global --add safe.directory /root/flutter
-RUN curl -o flutter_linux_2.8.1-stable.tar.xz https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_2.8.1-stable.tar.xz \
-    && tar xf flutter_linux_2.8.1-stable.tar.xz \
+RUN curl -fL -o flutter.tar.xz https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz \
+    && echo "${FLUTTER_SHA256}  flutter.tar.xz" | sha256sum -c - \
+    && tar xf flutter.tar.xz \
     && mv flutter ${FLUTTER_HOME} \
-    && rm flutter_linux_2.8.1-stable.tar.xz
+    && rm flutter.tar.xz
 
 ENV PATH=$PATH:${FLUTTER_HOME}/bin:${FLUTTER_HOME}/bin/cache/dart-sdk/bin
 RUN flutter doctor -v \

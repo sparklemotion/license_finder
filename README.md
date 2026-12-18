@@ -28,8 +28,8 @@ and give you an actionable exception report.
 | Bower        | bower           | 1.8.14 |
 | Nuget (without license discovery) | nuget           | 4.7.1.5393 |
 | Godep        | Godep           | 80 |
-| Go workspace | Go lang         | 1.11.5 |
-| Go modules   | Go lang         | 1.14.3 |
+| Go workspace | Go lang         | 1.27.5 |
+| Go modules   | Go lang         | 1.27.5 |
 | Java         | maven           | 3.9.12 |
 | Java         | gradle          | 8.14.3 |
 | Scala        | sbt             | 1.13.2 |

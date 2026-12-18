@@ -38,6 +38,7 @@
 * The image is based on Ubuntu 26.04, up from 22.04. It has `brz`, which provides the `bzr` command. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Node.js 26, up from 18. It installs yarn 1 with npm instead of from the yarn apt repository. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's OpenJDK 21 instead of JDK 12, Gradle 8.14.3, up from 5.6.4, and sbt 1.13.2, up from 1.3.3. A project whose Gradle wrapper is older than 8.5 does not run on JDK 21. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Go 1.27.5, up from 1.17.13, and glide 0.13.3 from its GitHub release. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

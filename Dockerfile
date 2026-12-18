@@ -6,7 +6,7 @@ WORKDIR /tmp
 ARG DEBIAN_FRONTEND=noninteractive
 ARG PIP3_INSTALL_VERSION=20.0.2
 ARG NODE_MAJOR=26
-ARG GO_LANG_VERSION=1.17.13
+ARG GO_LANG_VERSION=1.27.5
 ARG SBT_VERSION=1.13.2
 ARG SBT_SHA256=074d603e6ffded274e59d90e717de785c6912538b477e84f2443124eecb65025
 ARG GRADLE_VERSION=8.14.3
@@ -94,8 +94,11 @@ RUN mkdir /gopath && \
     go clean -cache
 
 #install glide
-RUN apt -q update && apt install -y golang-glide && \
-    rm -rf /var/lib/apt/lists/*
+RUN curl -fL -o glide.tar.gz https://github.com/Masterminds/glide/releases/download/v0.13.3/glide-v0.13.3-linux-amd64.tar.gz && \
+    echo "ba5619955a28d7931a9ae38d095fc5fa5acc28e77abc8737a8136c652d9cbb38  glide.tar.gz" | sha256sum -c - && \
+    tar xf glide.tar.gz && \
+    mv linux-amd64/glide /usr/local/bin/ && \
+    rm -rf glide.tar.gz linux-amd64
 
 # install trash
 RUN curl -Lo trash.tar.gz https://github.com/rancher/trash/releases/download/v0.2.7/trash-linux_amd64.tar.gz && \

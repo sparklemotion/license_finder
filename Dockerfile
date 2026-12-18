@@ -15,6 +15,7 @@ ARG ELIXIR_VERSION=1.20.5
 ARG CONAN_VERSION=2.35.0
 ARG MINIFORGE_VERSION=26.9.4-2
 ARG MINIFORGE_SHA256=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
+ARG SWIFT_VERSION=6.4.4
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # programs needed for building
@@ -167,61 +168,39 @@ RUN curl -fsSLO "https://github.com/conda-forge/miniforge/releases/download/${MI
     rm "Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh"
 
 # install Swift Package Manager
-# Based on https://github.com/apple/swift-docker/blob/main/5.8/ubuntu/22.04/Dockerfile
-# The GPG download steps has been modified. Keys are now on LF repo and copied instaad of downloaded.
-# Refer to https://swift.org/download/#using-downloads in the Linux section on how to download the keys
+# Based on https://github.com/swiftlang/swift-docker/blob/main/6.4/ubuntu/26.04/Dockerfile
+# swift-all-keys.asc is https://swift.org/keys/all-keys.asc, which holds every Swift release signing key.
 RUN apt -q update && apt -q install -y \
     binutils \
+    binutils-gold \
     git \
     gnupg2 \
     libc6-dev \
-    libedit2 \
-    libgcc-9-dev \
     libcurl4-openssl-dev \
+    libedit2 \
+    libgcc-15-dev \
     libpython3-dev \
     libsqlite3-0 \
-    libstdc++-9-dev \
+    libstdc++-15-dev \
     libxml2-dev \
+    libncurses-dev \
     libz3-dev \
     pkg-config \
-    python3-lldb-13 \
     tzdata \
     zlib1g-dev \
     && rm -r /var/lib/apt/lists/*
 
-# pub   4096R/ED3D1561 2019-03-22 [SC] [expires: 2023-03-23]
-#       Key fingerprint = A62A E125 BBBF BB96 A6E0  42EC 925C C1CC ED3D 1561
-# uid                  Swift 5.x Release Signing Key <swift-infrastructure@swift.org
-ARG SWIFT_SIGNING_KEY=A62AE125BBBFBB96A6E042EC925CC1CCED3D1561
-ARG SWIFT_PLATFORM=ubuntu22.04
-ARG SWIFT_BRANCH=swift-5.8-release
-ARG SWIFT_VERSION=swift-5.8-RELEASE
-ARG SWIFT_WEBROOT=https://download.swift.org
-
-ENV SWIFT_SIGNING_KEY=$SWIFT_SIGNING_KEY \
-    SWIFT_PLATFORM=$SWIFT_PLATFORM \
-    SWIFT_BRANCH=$SWIFT_BRANCH \
-    SWIFT_VERSION=$SWIFT_VERSION \
-    SWIFT_WEBROOT=$SWIFT_WEBROOT
-
 COPY swift-all-keys.asc .
 RUN set -e; \
-    SWIFT_WEBDIR="$SWIFT_WEBROOT/$SWIFT_BRANCH/$(echo $SWIFT_PLATFORM | tr -d .)" \
-    && SWIFT_BIN_URL="$SWIFT_WEBDIR/$SWIFT_VERSION/$SWIFT_VERSION-$SWIFT_PLATFORM.tar.gz" \
-    && SWIFT_SIG_URL="$SWIFT_BIN_URL.sig" \
-    # - Grab curl here so we cache better up above
-    && export DEBIAN_FRONTEND=noninteractive \
-    && apt -q update && apt -q install -y curl && rm -rf /var/lib/apt/lists/* \
-    # - Download the GPG keys, Swift toolchain, and toolchain signature, and verify.
+    SWIFT_BIN_URL="https://download.swift.org/swift-${SWIFT_VERSION}-release/ubuntu2604/swift-${SWIFT_VERSION}-RELEASE/swift-${SWIFT_VERSION}-RELEASE-ubuntu26.04.tar.gz" \
     && export GNUPGHOME="$(mktemp -d)" \
-    && curl -fsSL "$SWIFT_BIN_URL" -o swift.tar.gz "$SWIFT_SIG_URL" -o swift.tar.gz.sig \
-    && gpg --import swift-all-keys.asc \
+    && curl -fsSL "$SWIFT_BIN_URL" -o swift.tar.gz "$SWIFT_BIN_URL.sig" -o swift.tar.gz.sig \
+    && gpg --batch --import swift-all-keys.asc \
     && gpg --batch --verify swift.tar.gz.sig swift.tar.gz \
-    # - Unpack the toolchain, set libs permissions, and clean up.
     && tar -xzf swift.tar.gz --directory / --strip-components=1 \
     && chmod -R o+r /usr/lib/swift \
-    && rm -rf "$GNUPGHOME" swift.tar.gz.sig swift.tar.gz \
-    set +e
+    && rm -rf "$GNUPGHOME" swift.tar.gz.sig swift.tar.gz swift-all-keys.asc \
+    && swift --version
 
 # install flutter
 ENV FLUTTER_HOME=/root/flutter

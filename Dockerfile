@@ -156,14 +156,8 @@ RUN wget -q https://packages.microsoft.com/config/ubuntu/22.04/packages-microsof
     apt install -y dotnet-sdk-6.0 dotnet-sdk-7.0 &&\
     rm -rf /var/lib/apt/lists/*
 
-# install Composer
-# The ARG and ENV are for installing tzdata which is part of this installaion.
-# https://serverfault.com/questions/949991/how-to-install-tzdata-on-a-ubuntu-docker-image
-ENV TZ=GMT
-RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 4F4EA0AAE5267A6C &&\
-    echo "deb http://ppa.launchpad.net/ondrej/php/ubuntu jammy main" | tee /etc/apt/sources.list.d/php.list &&\
-    export DEBIAN_FRONTEND=noninteractive &&\
-    apt -q update && apt install -y php7.4-cli && rm -rf /var/lib/apt/lists/* &&\
+# install PHP and Composer
+RUN apt -q update && apt install -y php-cli php-curl php-mbstring php-xml php-zip && rm -rf /var/lib/apt/lists/* &&\
     EXPECTED_COMPOSER_INSTALLER_CHECKSUM="$(curl --silent https://composer.github.io/installer.sig)" &&\
     php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" &&\
     ACTUAL_COMPOSER_INSTALLER_CHECKSUM="$(php -r "echo hash_file('sha384', 'composer-setup.php');")" &&\

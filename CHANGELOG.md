@@ -43,6 +43,7 @@
 * The image has Ubuntu's Python 3.14 and pip 25.1.1, with `PIP_BREAK_SYSTEM_PACKAGES=1` and `PIP_IGNORE_INSTALLED=1` set. It no longer pins pip to 20.0.2. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image installs conda from Miniforge instead of Miniconda. Its only channel is conda-forge, which needs no Anaconda terms of service. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's Erlang/OTP 27 instead of the RabbitMQ Cloudsmith repository's, Elixir 1.20.5, up from 1.16.3, and rebar3 3.28.1, up from 3.23.0. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Ubuntu's PHP 8.5 instead of PHP 7.4 from the ondrej PPA. It no longer sets `TZ`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

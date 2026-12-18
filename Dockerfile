@@ -1,8 +1,9 @@
-FROM ubuntu:jammy@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb AS toolchain
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS toolchain
 
 WORKDIR /tmp
 
 # Versioning
+ARG DEBIAN_FRONTEND=noninteractive
 ARG PIP3_INSTALL_VERSION=20.0.2
 ARG GO_LANG_VERSION=1.17.13
 ARG SBT_VERSION=1.3.3
@@ -12,13 +13,15 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 # programs needed for building
 RUN apt -q update && apt install -y \
     build-essential \
+    ca-certificates \
     curl \
     unzip \
     wget \
     gnupg2 \
     apt-utils \
     software-properties-common \
-    bzr && \
+    xz-utils \
+    brz && \
     rm -rf /var/lib/apt/lists/*
 
 RUN add-apt-repository ppa:git-core/ppa && \

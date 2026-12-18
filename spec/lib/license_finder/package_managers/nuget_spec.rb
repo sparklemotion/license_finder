@@ -160,7 +160,7 @@ module LicenseFinder
         ]
 
         expect(nuget.current_packages.map(&:name).uniq).to match_array(deps)
-        expect(nuget.current_packages.map(&:install_path).uniq).to match_array(install_paths)
+        expect(nuget.current_packages.map { |p| p.install_path && File.expand_path(p.install_path) }.uniq).to match_array(install_paths)
       end
 
       # cannot run on JRuby due to https://github.com/fakefs/fakefs/issues/303

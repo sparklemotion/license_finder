@@ -4,9 +4,9 @@
     "version": "1.0.0",
     "license": "MIT",
     "require": {
-      "vlucas/phpdotenv": "3.3.3"
+      "vlucas/phpdotenv": "5.8.1"
     },
     "require-dev": {
-      "symfony/debug": "4.2.8"
+      "symfony/debug": "4.4.44"
     }
 }

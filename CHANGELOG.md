@@ -25,6 +25,7 @@
 
 ### Docker image
 
+* The image has Conan 2.35.0, up from 1.51.3. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * The image runs License Finder on Ruby 4.0.10, up from 3.2.3. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
 * The image installs Ruby with [mise](https://mise.jdx.dev/) instead of rvm, so the `rvm` command is gone. To use another Ruby in the image, run `mise install ruby@VERSION` and `mise exec ruby@VERSION -- COMMAND`. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
 

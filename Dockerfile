@@ -138,8 +138,8 @@ RUN apt -q update && apt install -y python3-dev && rm -rf /var/lib/apt/lists/* &
     --ignore-installed requests --ignore-installed chardet \
     --ignore-installed urllib3 \
     --upgrade setuptools && \
-    pip3 install --no-cache-dir -Iv conan==1.51.3 && \
-    conan config install https://github.com/conan-io/conanclientcert.git
+    pip3 install --no-cache-dir -Iv conan==2.35.0 && \
+    conan profile detect
 
 # install NuGet (w. mono)
 # https://docs.microsoft.com/en-us/nuget/install-nuget-client-tools#macoslinux

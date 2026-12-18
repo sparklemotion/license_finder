@@ -14,6 +14,19 @@ describe 'Gradle Dependencies' do
     expect(java_developer).to be_seeing_line 'junit, 4.11, "Common Public License Version 1.0"'
   end
 
+  specify 'show the license that a dependency inherits from its parent POM' do
+    LicenseFinder::TestingDSL::GradleProject.create
+    java_developer.run_license_finder('single-module-gradle')
+    expect(java_developer).to be_seeing_line 'hamcrest-core, 1.3, "New BSD"'
+  end
+
+  specify 'do not show a platform, which has no artifact' do
+    LicenseFinder::TestingDSL::GradleProject.create
+    java_developer.run_license_finder('single-module-gradle')
+    expect(java_developer).to be_seeing_line 'junit, 4.11, "Common Public License Version 1.0"'
+    expect(java_developer).to_not be_seeing_something_like(/junit-bom/)
+  end
+
   specify 'are shown in reports for a multi-module project' do
     LicenseFinder::TestingDSL::GradleProject::MultiModule.create
     java_developer.run_license_finder('multi-module-gradle')

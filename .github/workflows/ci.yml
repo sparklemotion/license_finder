@@ -53,7 +53,7 @@ jobs:
           advanced-security: false
 
   # The toolchain image is the Dockerfile's "ci" stage: the "toolchain" stage plus the JVM dependencies that the tests download.
-  # Its tag is a hash of the Dockerfile, swift-all-keys.asc and all the fixtures, with their paths and modes.
+  # Its tag is a hash of the Dockerfile and the files it copies into the ci stage, with their paths and modes.
   # Pull requests from forks and from Dependabot cannot push to GHCR, so when the image is missing they build it and pass it as an artifact.
   # Scheduled builds, and manual builds with from-zero checked, ignore the cache and push a "from-zero-<hash>" tag that nothing else uses, so upstream drift fails that run alone.
   # The three build steps must take the same build parameters, and the hash must cover any build-arg.
@@ -84,7 +84,7 @@ jobs:
           FROM_ZERO: ${{ github.event_name == 'schedule' || inputs.from-zero }}
         run: |
           repository="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/license_finder-toolchain"
-          hash="$(git ls-tree -r HEAD -- Dockerfile swift-all-keys.asc spec/fixtures features/fixtures | sha256sum | cut -c1-16)"
+          hash="$(git ls-tree -r HEAD -- Dockerfile swift-all-keys.asc spec/fixtures features/fixtures lib/license_finder/package_managers/gradle/license_finder.init.gradle | sha256sum | cut -c1-16)"
           image="${repository}:${hash}"
           if [[ "${FROM_ZERO}" == "true" ]]; then
             build=from-zero

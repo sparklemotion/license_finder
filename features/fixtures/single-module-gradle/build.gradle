@@ -1,7 +1,3 @@
-plugins {
-    id 'com.github.hierynomus.license' version '0.16.1'
-}
-
 apply plugin: 'java'
 
 version = '1.0'
@@ -12,8 +8,5 @@ repositories {
 
 dependencies {
     implementation 'junit:junit:4.11'
-}
-
-downloadLicenses {
-    dependencyConfiguration "runtimeClasspath"
+    implementation platform('org.junit:junit-bom:5.10.0')
 }

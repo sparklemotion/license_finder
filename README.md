@@ -24,8 +24,8 @@ and give you an actionable exception report.
 | Ruby Gems    | bundler         | 2.3.7 |
 | Python 2.7 Eggs  | pip2            | 19.0.2 |
 | Python 3.5 Eggs  | pip3            | 20.0.2 |
-| Node.js      | npm             | 6.4.1 |
-| Bower        | bower           | 1.8.4 |
+| Node.js      | npm             | 11.21.3 |
+| Bower        | bower           | 1.8.14 |
 | Nuget (without license discovery) | nuget           | 4.7.1.5393 |
 | Godep        | Godep           | 80 |
 | Go workspace | Go lang         | 1.11.5 |

@@ -35,6 +35,7 @@
 * The image's `CMD` is in exec form. It still starts a login shell in `/scan`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image no longer sets `GO_LANG_VERSION`, `SBT_VERSION`, `GRADLE_VERSION` or `PIP3_INSTALL_VERSION` in the environment. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image is based on Ubuntu 26.04, up from 22.04. It has `brz`, which provides the `bzr` command. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Node.js 26, up from 18. It installs yarn 1 with npm instead of from the yarn apt repository. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

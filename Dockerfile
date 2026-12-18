@@ -5,6 +5,7 @@ WORKDIR /tmp
 # Versioning
 ARG DEBIAN_FRONTEND=noninteractive
 ARG PIP3_INSTALL_VERSION=20.0.2
+ARG NODE_MAJOR=26
 ARG GO_LANG_VERSION=1.17.13
 ARG SBT_VERSION=1.3.3
 ARG GRADLE_VERSION=5.6.4
@@ -28,21 +29,13 @@ RUN add-apt-repository ppa:git-core/ppa && \
     apt -q update && apt install -y git && rm -rf /var/lib/apt/lists/*
 
 # install nodejs
-RUN curl -sL https://deb.nodesource.com/setup_18.x | bash - && \
+RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - && \
     apt -q update && apt install -y nodejs && rm -rf /var/lib/apt/lists/*
 
-# install yarn
-RUN curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add - && \
-    echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list && \
-    apt -q update && apt install -y yarn && rm -rf /var/lib/apt/lists/*
-
-# install bower
-RUN npm install -g bower && \
-    echo '{ "allow_root": true }' > /root/.bowerrc
-
-# install pnpm
-RUN npm install -g pnpm && \
-    pnpm --version
+# install yarn, bower and pnpm
+RUN npm install -g yarn@1 bower pnpm && \
+    echo '{ "allow_root": true }' > /root/.bowerrc && \
+    yarn --version && bower --version && pnpm --version
 
 # install jdk 12
 RUN curl -L -o openjdk12.tar.gz https://download.java.net/java/GA/jdk12.0.2/e482c34c86bd4bf8b56c0b35558996b9/10/GPL/openjdk-12.0.2_linux-x64_bin.tar.gz && \

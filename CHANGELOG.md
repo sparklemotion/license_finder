@@ -6,6 +6,10 @@
 
 * Require Ruby 3.2 or later. Ruby 3.1 and older have reached end of life. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
 
+### Fixed
+
+* `pub` finds the licenses of hosted packages that Flutter 3 caches in `hosted/pub.dev`. Before, it reported them as `unknown`. - [#182](https://github.com/sparklemotion/license_finder/pull/182)
+
 ### Dependencies
 
 * Declare the `rexml` dependency. The `nuget` package manager and the JUnit report use it, and `rexml` is a bundled gem, not a default gem, on Ruby 3.0 and later. - [#169](https://github.com/sparklemotion/license_finder/pull/169)

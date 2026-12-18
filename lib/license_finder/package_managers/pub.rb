@@ -24,7 +24,7 @@ module LicenseFinder
         subpath = "#{dependency['name']}-#{dependency['version']}"
         package_version = dependency['version']
 
-        project_repo = dependency['source'] == 'git' ? Pathname("#{ENV['PUB_CACHE']}/git/#{dependency['name']}-*/") : Pathname("#{ENV['PUB_CACHE']}/hosted/pub.dartlang.org/#{subpath}")
+        project_repo = dependency['source'] == 'git' ? Pathname("#{ENV['PUB_CACHE']}/git/#{dependency['name']}-*/") : hosted_package_path(subpath)
 
         homepage = read_repository_home(project_repo)
         homepage = "https://pub.dev/packages/#{package_name}" if homepage.nil? || homepage.empty?
@@ -62,6 +62,12 @@ module LicenseFinder
     end
 
     private
+
+    # Flutter 2 caches pub.dev packages in hosted/pub.dartlang.org, and Flutter 3 in hosted/pub.dev.
+    def hosted_package_path(subpath)
+      hosted = Pathname("#{ENV['PUB_CACHE']}/hosted")
+      hosted.join(Dir.glob("*/#{subpath}", base: hosted).first || "pub.dev/#{subpath}")
+    end
 
     def license_text(subpath)
       license_path = license_pattern(subpath).find { |f| File.exist?(f) }

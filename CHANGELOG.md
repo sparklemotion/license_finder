@@ -4,7 +4,7 @@
 
 ### Ruby support
 
-* Require Ruby 3.2 or later. Ruby 3.1 and older have reached end of life. - [#169](https://github.com/sparklemotion/license_finder/pull/169)
+* Require Ruby 3.3 or later. Ruby 3.2 and older have reached end of life. - [#169](https://github.com/sparklemotion/license_finder/pull/169), [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Fixed
 

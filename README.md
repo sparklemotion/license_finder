@@ -21,7 +21,7 @@ and give you an actionable exception report.
 
 | Project Type | Package Manager | Tested on Version |
 | ------------ |-----------------|------------------:|
-| Ruby Gems    | bundler         | 2.3.7 |
+| Ruby Gems    | bundler         | 4.1.2 |
 | Python 3 Eggs  | pip3            | 25.1.1 |
 | C++, C       | conan           | 2.35.0 |
 | Node.js      | npm             | 11.21.3 |
@@ -59,7 +59,7 @@ repos:
       - id: license-finder
 ```
 
-Running License Finder directly requires Ruby 2.6.0 or greater. If you have an
+Running License Finder directly requires Ruby 3.3.0 or greater. If you have an
 older version of Ruby installed, you can update via Homebrew:
 
 ```sh
@@ -526,7 +526,7 @@ licenseConfigurations := Set("compile", "provided")
 
 ## Requirements
 
-`license_finder` requires ruby >= 2.6.0.
+`license_finder` requires ruby >= 3.3.0.
 
 
 ## Upgrading

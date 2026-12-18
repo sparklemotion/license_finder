@@ -1,0 +1,86 @@
+{
+  "graph": {
+    "root": {
+      "0": "None"
+    },
+    "nodes": {
+      "0": {
+        "ref": "conanfile",
+        "id": "0",
+        "recipe": "Consumer",
+        "context": "host",
+        "test": false,
+        "name": null,
+        "version": null,
+        "license": null,
+        "homepage": null,
+        "url": null
+      },
+      "1": {
+        "ref": "range-v3/0.10.0#308a128999a73c51462bfd1cfbe906a4",
+        "id": "1",
+        "recipe": "Downloaded",
+        "context": "host",
+        "test": false,
+        "name": "range-v3",
+        "version": "0.10.0",
+        "license": "BSL-1.0",
+        "homepage": "https://github.com/ericniebler/range-v3",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "2": {
+        "ref": "libcurl/8.24.0#75336af317af632be595d8700886c823",
+        "id": "2",
+        "recipe": "Downloaded",
+        "context": "host",
+        "test": false,
+        "name": "libcurl",
+        "version": "8.24.0",
+        "license": "curl",
+        "homepage": "https://curl.se",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "8": {
+        "ref": "m4/1.4.19#1727f439cf74e83826ec96d0b4904eee",
+        "id": "8",
+        "recipe": "Downloaded",
+        "context": "build",
+        "test": false,
+        "name": "m4",
+        "version": "1.4.19",
+        "license": "GPL-3.0-only",
+        "homepage": "https://www.gnu.org/software/m4/",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "9": {
+        "ref": "m4/1.4.19#1727f439cf74e83826ec96d0b4904eee",
+        "id": "9",
+        "recipe": "Downloaded",
+        "context": "build",
+        "test": false,
+        "name": "m4",
+        "version": "1.4.19",
+        "license": "GPL-3.0-only",
+        "homepage": "https://www.gnu.org/software/m4/",
+        "url": "https://github.com/conan-io/conan-center-index"
+      },
+      "24": {
+        "ref": "xz_utils/5.8.5#cdc393af3273bd16b7a0e80035a52fab",
+        "id": "24",
+        "recipe": "Downloaded",
+        "context": "host",
+        "test": false,
+        "name": "xz_utils",
+        "version": "5.8.5",
+        "license": [
+          "Unlicense",
+          "LGPL-2.1-or-later",
+          "GPL-2.0-or-later",
+          "GPL-3.0-or-later"
+        ],
+        "homepage": "https://tukaani.org/xz",
+        "url": "https://github.com/conan-io/conan-center-index"
+      }
+    }
+  }
+}

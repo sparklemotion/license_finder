@@ -1,120 +1,103 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'fakefs/spec_helpers'
 
 module LicenseFinder
   describe Conan do
+    subject { Conan.new(project_path: Pathname('/fake/path')) }
+
     it_behaves_like 'a PackageManager'
 
-    subject { Conan.new(project_path: Pathname('/fake/path'), logger: double(:logger, active: nil, log: true)) }
     describe '#current_packages' do
-      let(:content) do
-        '[requires]
-Poco/1.7.8p3
-
-[generators]
-cmake
-
-[imports]
-., license* -> ./licenses @ folder=True, ignore_case=True'
-      end
-
-      let(:conaninfo) do
-        'conanfile.txt
-    ID: 4c3dfe99a9c2d5003148e0054b9bacf58ac69f66
-    BuildID: None
-    Requires:
-        Poco/1.7.9
-        OpenSSL/1.0.2l
-        range-v3/0.3.0
-OpenSSL/1.0.2l
-    ID: 0197c20e330042c026560da838f5b4c4bf094b8a
-    BuildID: None
-    Remote: conan-center=https://center.conan.io
-    URL: http://github.com/lasote/conan-openssl
-    License: The current OpenSSL licence is an \'Apache style\' license: https://www.openssl.org/source/license.html
-    Updates: Version not checked
-    Creation date: 2017-08-21 10:28:57
-    Required by:
-        Poco/1.7.9
-        conanfile.txt
-    Requires:
-        zlib/1.2.11
-Poco/1.7.8p3
-    ID: 33fe7ea34efc04fb6d81fabd9e34f51da57f9e09
-    BuildID: None
-    Remote: conan-center=https://center.conan.io
-    URL: http://github.com/lasote/conan-poco
-    License: The Boost Software License 1.0
-    Updates: Version not checked
-    Creation date: 2017-09-20 16:51:10
-    Required by:
-        conanfile.txt
-    Requires:
-        OpenSSL/1.0.2l
-zlib/1.2.11
-    ID: 09512ff863f37e98ed748eadd9c6df3e4ea424a8
-    BuildID: None
-    Remote: conan-center=https://center.conan.io
-    URL: http://github.com/lasote/conan-zlib
-    License: http://www.zlib.net/zlib_license.html
-    Updates: Version not checked
-    Creation date: 2017-09-25 14:42:53
-    Required by:
-        OpenSSL/1.0.2l'
-      end
+      let(:graph_info_command) { 'conan graph info . --format=json' }
 
       before do
-        FakeFS.activate!
-        FileUtils.mkdir_p '/fake/path'
-        File.write('/fake/path/conanfile.txt', content)
+        allow(Dir).to receive(:chdir).with(Pathname('/fake/path')) { |&block| block.call }
       end
 
-      after do
-        FakeFS.deactivate!
-      end
+      context 'when conan succeeds' do
+        before do
+          allow(SharedHelpers::Cmd).to receive(:run)
+            .with(graph_info_command)
+            .and_return([fixture_from('conan_graph_info.json'), '', cmd_success])
+        end
 
-      it 'should return active' do
-        expect(subject.active?).to be_truthy
-      end
+        it 'lists each package once, without the consumer' do
+          expect(subject.current_packages.map { |p| [p.name, p.version] }).to eq [
+            ['range-v3', '0.10.0'],
+            ['libcurl', '8.24.0'],
+            ['m4', '1.4.19'],
+            ['xz_utils', '5.8.5']
+          ]
+        end
 
-      describe '.current_packages' do
-        context 'when license folder exists' do
-          before do
-            FileUtils.mkdir_p '/fake/path/licenses/zlib/license'
-            FileUtils.mkdir_p '/fake/path/licenses/OpenSSL'
-            FileUtils.mkdir_p '/fake/path/licenses/Poco/license'
-            File.write('/fake/path/licenses/zlib/license/LICENSE', 'zlib license')
-            File.write('/fake/path/licenses/OpenSSL/LICENSE', 'OpenSSL license')
-            File.write('/fake/path/licenses/Poco/license/LICENSE', 'Poco license')
-            expect(SharedHelpers::Cmd).to receive(:run).with('conan install .').ordered
-            expect(SharedHelpers::Cmd).to receive(:run).with('conan info .').ordered.and_return([conaninfo, '', cmd_success])
-          end
+        it 'reports the licenses the recipe declares' do
+          licenses = subject.current_packages.to_h { |p| [p.name, p.licenses.map(&:name).sort] }
 
-          it 'should list all the current packages name and version' do
-            expect(subject.current_packages.map { |p| [p.name, p.version] }).to eq [
-              ['OpenSSL', '1.0.2l'],
-              ['Poco', '1.7.8p3'],
-              ['zlib', '1.2.11']
-            ]
-          end
+          expect(licenses['range-v3']).to eq ['BSL-1.0']
+          expect(licenses['xz_utils']).to eq ['GPL-2.0-or-later', 'GPL-3.0-or-later', 'LGPL-2.1-or-later', 'The Unlicense']
+        end
 
-          it 'should obtain license text for each of the dependencies' do
-            expect(ConanPackage).to receive(:new).with('OpenSSL', '1.0.2l', 'OpenSSL license', anything)
-            expect(ConanPackage).to receive(:new).with('Poco', '1.7.8p3', 'Poco license', anything)
-            expect(ConanPackage).to receive(:new).with('zlib', '1.2.11', 'zlib license', anything)
-            subject.current_packages
-          end
+        it 'reports the homepage' do
+          range_v3 = subject.current_packages.find { |p| p.name == 'range-v3' }
 
-          it 'should obtain the url from conan info' do
-            expect(ConanPackage).to receive(:new).with('OpenSSL', '1.0.2l', anything, 'http://github.com/lasote/conan-openssl')
-            expect(ConanPackage).to receive(:new).with('Poco', '1.7.8p3', anything, 'http://github.com/lasote/conan-poco')
-            expect(ConanPackage).to receive(:new).with('zlib', '1.2.11', anything, 'http://github.com/lasote/conan-zlib')
-            subject.current_packages
-          end
+          expect(range_v3.homepage).to eq 'https://github.com/ericniebler/range-v3'
+        end
+
+        it 'puts the packages of the build context in the "build" group' do
+          groups = subject.current_packages.to_h { |p| [p.name, p.groups] }
+
+          expect(groups['range-v3']).to eq []
+          expect(groups['m4']).to eq ['build']
         end
       end
+
+      context 'when packages are in the host and build contexts' do
+        before do
+          allow(SharedHelpers::Cmd).to receive(:run)
+            .with(graph_info_command)
+            .and_return([fixture_from('conan_graph_info_contexts.json'), '', cmd_success])
+        end
+
+        it 'lists each version, without the consumer or the platform tools' do
+          expect(subject.current_packages.map { |p| [p.name, p.version] }).to eq [
+            ['protobuf', '5.27.0'],
+            ['cmake', '4.5.1'],
+            ['cmake', '3.30.1']
+          ]
+        end
+
+        it 'leaves a package that the host context requires out of the "build" group' do
+          groups = subject.current_packages.to_h { |p| ["#{p.name}/#{p.version}", p.groups] }
+
+          expect(groups['protobuf/5.27.0']).to eq []
+          expect(groups['cmake/3.30.1']).to eq ['build']
+        end
+      end
+
+      it 'raises when conan prints something other than JSON' do
+        allow(SharedHelpers::Cmd).to receive(:run)
+          .with(graph_info_command)
+          .and_return(["module level print\n{}", '', cmd_success])
+
+        expect { subject.current_packages }.to raise_error(/#{Regexp.escape(graph_info_command)}.*module level print/m)
+      end
+
+      it 'raises when conan fails' do
+        allow(SharedHelpers::Cmd).to receive(:run)
+          .with(graph_info_command)
+          .and_return(['', 'ERROR: something broke', cmd_failure])
+
+        expect { subject.current_packages }.to raise_error(/ERROR: something broke/)
+      end
+    end
+
+    it 'uses `conan install .` as the prepare command' do
+      expect(subject.prepare_command).to eq 'conan install .'
+    end
+
+    it 'needs the conan command' do
+      expect(subject.package_management_command).to eq 'conan'
     end
   end
 end

@@ -397,7 +397,7 @@ $ license_finder dependencies remove my_js_dep
 Sometimes a project will have development or test dependencies which
 you don't want to track.  You can exclude theses dependencies by running
 `license_finder ignored_groups`.  (Currently this only works for packages
-managed by Bundler, NPM, Yarn, Maven, Pip2, Pip3, and Nuget.)
+managed by Bundler, NPM, Yarn, Maven, Pip2, Pip3, Nuget, and Conan.)
 
 On rare occasions a package manager will report an individual dependency
 that you want to exclude from all reports, even though it is approved.
@@ -511,13 +511,9 @@ downloadLicenses {
 
 ### Conan Projects
 
-`license_finder` supports Conan. You need to have the following lines in your conanfile.txt for `license_finder` to retrieve dependencies' licenses.
-Ensure that `conan install` does not generate an error.
-
-```
-[imports]
-., license* -> ./licenses @ folder=True, ignore_case=True
-```
+`license_finder` supports Conan 2. It reports the license that each package's recipe declares, as `conan graph info` shows it.
+Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. To leave them out, run `license_finder ignored_groups add build`.
+`license_finder` does not report packages that the profile provides with `[platform_requires]` or `[platform_tool_requires]`, because Conan has no recipe for them.
 
 ### SBT Projects
 

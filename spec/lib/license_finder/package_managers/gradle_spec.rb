@@ -17,57 +17,94 @@ module LicenseFinder
     it_behaves_like 'a PackageManager'
 
     describe '#current_packages' do
-      before do
-        allow(Dir).to receive(:chdir).with(Pathname('/fake/path')).and_return(['', '', cmd_success])
-        dependencies = double(:subject_dependency_file, dependencies: content)
-        expect(GradleDependencyFinder).to receive(:new).and_return(dependencies)
+      let(:init_script) { Gradle::INIT_SCRIPT.to_s }
+
+      def report_command(gradle, output_dir)
+        %(#{gradle} --no-configuration-cache --init-script "#{init_script}" -PlicenseFinderOutputDir="#{output_dir}" licenseFinderReport)
+      end
+
+      def stub_gradle(reports = {}, stdout = '')
+        allow(Dir).to receive(:chdir).with(Pathname('/fake/path')) { |&block| block.call }
+        allow(SharedHelpers::Cmd).to receive(:run) do |command|
+          output_dir = command[/-PlicenseFinderOutputDir="([^"]+)"/, 1]
+          reports.each { |name, dependencies| File.write(File.join(output_dir, name), JSON.generate(dependencies)) }
+          [stdout, '', cmd_success]
+        end
+      end
+
+      it 'runs the licenseFinderReport task from the init script, with an output directory' do
+        stub_gradle
+        subject.current_packages
+        expect(SharedHelpers::Cmd).to have_received(:run) do |command|
+          output_dir = command[/-PlicenseFinderOutputDir="([^"]+)"/, 1]
+          expect(command).to eq report_command(subject.package_management_command, output_dir)
+        end
+      end
+
+      it 'ships an init script that defines the licenseFinderReport task' do
+        expect(File.read(init_script)).to include("tasks.register('licenseFinderReport')")
+      end
+
+      it 'removes the output directory' do
+        output_dir = nil
+        allow(Dir).to receive(:chdir).with(Pathname('/fake/path')) { |&block| block.call }
+        allow(SharedHelpers::Cmd).to receive(:run) do |command|
+          output_dir = command[/-PlicenseFinderOutputDir="([^"]+)"/, 1]
+          ['', '', cmd_success]
+        end
+        subject.current_packages
+        expect(File.exist?(output_dir)).to be false
       end
 
       it 'uses the gradle wrapper, if present' do
         subject = Gradle.new(project_path: Pathname('features/fixtures/gradle-wrapper'))
         expect(Dir).to receive(:chdir).with(Pathname('features/fixtures/gradle-wrapper')).and_call_original
-        allow(SharedHelpers::Cmd).to receive(:run).and_return(['/usr/local/bin/gradle
-
-BUILD SUCCESSFUL in 0s
-1 actionable task: 1 executed', '', cmd_success])
-        if Platform.windows?
-          expect(subject.package_management_command).to eq('gradlew.bat')
-        else
-          expect(subject.package_management_command).to eq('./gradlew')
-        end
+        wrapper = Platform.windows? ? 'gradlew.bat' : './gradlew'
+        expect(SharedHelpers::Cmd).to receive(:run).with(a_string_starting_with("#{wrapper} ")).and_return(['', '', cmd_success])
         subject.current_packages
       end
 
       it 'uses custom subject command, if provided' do
         subject = Gradle.new(gradle_command: 'subjectfoo', project_path: Pathname('/fake/path'))
-        expect(Dir).to receive(:chdir).with(Pathname('/fake/path')) { |&block| block.call }
-        expect(SharedHelpers::Cmd).to receive(:run).with('subjectfoo downloadLicenses').and_return(['', '', cmd_success])
+        stub_gradle
         subject.current_packages
+        expect(SharedHelpers::Cmd).to have_received(:run).with(a_string_starting_with('subjectfoo --no-configuration-cache '))
       end
 
-      it 'sets the working directory to project_path, if provided' do
-        subject = Gradle.new(project_path: Pathname('/Users/foo/bar'))
-        expect(Dir).to receive(:chdir).with(Pathname('/Users/foo/bar')) { |&block| block.call }
-        if Platform.windows?
-          expect(SharedHelpers::Cmd).to receive(:run).with('gradle.bat downloadLicenses').and_return(['', '', cmd_success])
-        else
-          expect(SharedHelpers::Cmd).to receive(:run).with('gradle downloadLicenses').and_return(['', '', cmd_success])
-        end
+      it 'logs the warnings of the init script' do
+        logger = double(:logger, debug: nil, info: nil)
+        subject = Gradle.new(project_path: Pathname('/fake/path'), logger: logger)
+        stub_gradle({}, <<~STDOUT)
+          > Task :app:licenseFinderReport
+          license_finder: project ':app' has no configuration 'release', so it reports 'runtimeClasspath'
+        STDOUT
         subject.current_packages
+        expect(logger).to have_received(:info).once
+        expect(logger).to have_received(:info).with(Gradle, "project ':app' has no configuration 'release', so it reports 'runtimeClasspath'", color: :red)
+      end
+
+      it 'raises an error when gradle fails' do
+        allow(Dir).to receive(:chdir).with(Pathname('/fake/path')) { |&block| block.call }
+        allow(SharedHelpers::Cmd).to receive(:run).and_return(['', 'boom', cmd_failure])
+        expect { subject.current_packages }.to raise_error(/licenseFinderReport' failed to execute: boom/)
       end
 
       context 'when dependencies are found' do
-        let(:content) do
-          [
-            "<dependencies>
-              <dependency name='org.springframework:spring-aop:4.0.1.RELEASE'></dependency>
-              <dependency name='org.springframework:spring-core:4.0.1.RELEASE'></dependency>
-            </dependencies>"
-          ]
+        before do
+          stub_gradle(
+            '%3A.json' => [
+              { name: 'org.springframework:spring-aop:4.0.1.RELEASE', license: [] },
+              { name: 'org.springframework:spring-core:4.0.1.RELEASE', license: [] }
+            ]
+          )
         end
 
         it 'lists all dependencies' do
           expect(subject.current_packages.map(&:name)).to eq %w[spring-aop spring-core]
+        end
+
+        it 'reports their versions' do
+          expect(subject.current_packages.map(&:version)).to eq %w[4.0.1.RELEASE 4.0.1.RELEASE]
         end
 
         context 'when gradle group ids option is enabled' do
@@ -79,71 +116,49 @@ BUILD SUCCESSFUL in 0s
         end
       end
 
+      context 'when a dependency is a file' do
+        before { stub_gradle('%3A.json' => [{ name: 'data.json-0.2.3.jar', license: [] }]) }
+
+        it 'lists it with an unknown version' do
+          expect(subject.current_packages.map { |p| [p.name, p.version] }).to eq [['data.json-0.2.3.jar', 'unknown']]
+        end
+      end
+
       context 'when multiple licenses exist' do
-        let(:content) do
-          [
-            "<dependencies>
-               <dependency name=''>
-                 <license name='License 1'/>
-                 <license name='License 2'/>
-               </dependency>
-            </dependencies>"
-          ]
+        before do
+          stub_gradle(
+            '%3A.json' => [
+              { name: 'a:b:1', license: [{ name: 'License 1', url: 'http://one' }, { name: 'License 2', url: 'http://two' }] }
+            ]
+          )
         end
 
-        it 'lists all dependencies' do
+        it 'lists all licenses' do
           expect(subject.current_packages.first.licenses.map(&:name)).to eq ['License 1', 'License 2']
         end
       end
 
       context 'when no licenses exist' do
-        let(:content) do
-          [
-            "<dependencies>
-              <dependency name=''></dependency>
-            </dependencies>"
-          ]
-        end
+        before { stub_gradle('%3A.json' => [{ name: 'a:b:1', license: [] }]) }
 
         it 'returns unknown' do
           expect(subject.current_packages.first.licenses.map(&:name)).to eq ['unknown']
         end
       end
 
-      context 'when multiple license files exist' do
-        let(:content) do
-          [
-            "<dependencies>
-              <dependency name='junit:junit:4.12'></dependency>
-            </dependencies>",
-            "<dependencies>
-              <dependency name='org.mockito:mockito-core:1.9.5'></dependency>
-            </dependencies>"
-          ]
-        end
-
-        it 'lists all dependencies' do
-          expect(subject.current_packages.map(&:name)).to eq %w[junit mockito-core]
-        end
-
-        context 'and there are duplicate dependencies' do
-          let(:content) do
-            [
-              "<dependencies>
-                 <dependency name='junit:junit:4.12'></dependency>
-               </dependencies>",
-              "<dependencies>
-                 <dependency name='org.mockito:mockito-core:1.9.5'></dependency>
-               </dependencies>",
-              "<dependencies>
-                 <dependency name='org.mockito:mockito-core:1.9.5'></dependency>
-               </dependencies>"
+      context 'when several projects report dependencies' do
+        before do
+          stub_gradle(
+            '%3Amodule1.json' => [{ name: 'junit:junit:4.12', license: [] }],
+            '%3Amodule2.json' => [
+              { name: 'org.mockito:mockito-core:1.9.5', license: [] },
+              { name: 'junit:junit:4.12', license: [] }
             ]
-          end
+          )
+        end
 
-          it 'removes duplicates' do
-            expect(subject.current_packages.map(&:name)).to eq %w[junit mockito-core]
-          end
+        it 'lists the dependencies of every project once' do
+          expect(subject.current_packages.map(&:name)).to contain_exactly('junit', 'mockito-core')
         end
       end
     end

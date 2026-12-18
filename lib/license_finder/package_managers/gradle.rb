@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'xmlsimple'
+require 'json'
+require 'tmpdir'
 require 'with_env'
-require 'license_finder/package_utils/gradle_dependency_finder'
 
 module LicenseFinder
   class Gradle < PackageManager
@@ -12,21 +12,26 @@ module LicenseFinder
       @include_groups = options[:gradle_include_groups]
     end
 
-    def current_packages
-      WithEnv.with_env('TERM' => 'dumb') do
-        command = "#{@command} downloadLicenses"
-        _stdout, stderr, status = Dir.chdir(project_path) { Cmd.run(command) }
-        raise "Command '#{command}' failed to execute: #{stderr}" unless status.success?
+    INIT_SCRIPT = Pathname(__dir__).join('gradle', 'license_finder.init.gradle')
+    INIT_SCRIPT_LOG_PREFIX = 'license_finder: '
 
-        dependencies = GradleDependencyFinder.new(project_path).dependencies
-        packages = dependencies.flat_map do |xml_file|
-          options = { 'GroupTags' => { 'dependencies' => 'dependency' } }
-          contents = XmlSimple.xml_in(xml_file, options).fetch('dependency', [])
-          contents.map do |dep|
-            GradlePackage.new(dep, logger: logger, include_groups: @include_groups)
+    def current_packages
+      Dir.mktmpdir('license_finder-gradle') do |output_dir|
+        WithEnv.with_env('TERM' => 'dumb') do
+          command = %(#{@command} --no-configuration-cache --init-script "#{INIT_SCRIPT}" -PlicenseFinderOutputDir="#{output_dir}" licenseFinderReport)
+          stdout, stderr, status = Dir.chdir(project_path) { Cmd.run(command) }
+          raise "Command '#{command}' failed to execute: #{stderr}" unless status.success?
+
+          stdout.each_line do |line|
+            logger.info self.class, line.delete_prefix(INIT_SCRIPT_LOG_PREFIX).chomp, color: :red if line.start_with?(INIT_SCRIPT_LOG_PREFIX)
           end
+
+          Dir.glob(File.join(output_dir, '*.json')).sort.flat_map do |report|
+            JSON.parse(File.read(report)).map do |dependency|
+              GradlePackage.new(dependency, logger: logger, include_groups: @include_groups)
+            end
+          end.uniq
         end
-        packages.uniq
       end
     end
 

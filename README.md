@@ -32,7 +32,7 @@ and give you an actionable exception report.
 | Go modules   | Go lang         | 1.27.5 |
 | Dart, Flutter | pub            | Flutter 3.50.3 |
 | Java         | maven           | 3.9.12 |
-| Java         | gradle          | 8.14.3 |
+| Java         | gradle          | 9.9.4 |
 | Scala        | sbt             | 1.13.2 |
 
 ### Experimental project types
@@ -490,20 +490,23 @@ enabled_package_managers:
 
 ### Gradle Projects
 
-`license_finder` supports Gradle 8. The license-gradle-plugin does not run on Gradle 9.
-You need to have installed the license-gradle-plugin in your project:
-[https://github.com/hierynomus/license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin)
+`license_finder` supports Gradle 7 and later, with no change to your build. It runs Gradle
+with an init script that adds a `licenseFinderReport` task to every project. The task reports the
+dependencies in the project's `runtimeClasspath` configuration, with the licenses that each
+dependency's POM declares or, when it declares none, those of its nearest ancestor POM that does.
 
-The plugin reports on the "runtime" dependency configuration by default, and Gradle 7
-removed it. Set the configuration to report on in your project's `build.gradle`:
+To report on another configuration, such as an Android variant's `releaseRuntimeClasspath`, set
+the `licenseFinderConfiguration` property in your project's `gradle.properties`. The property in
+the root project's `gradle.properties` applies to every project, and a project without that
+configuration reports `runtimeClasspath` instead, with a warning:
 
 ```
-// Must come *after* applying the appropriate plugin from [https://github.com/hierynomus/license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin)
-
-downloadLicenses {
-  dependencyConfiguration "runtimeClasspath"
-}
+licenseFinderConfiguration=releaseRuntimeClasspath
 ```
+
+Earlier versions of `license_finder` ran the `downloadLicenses` task of the
+[license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin), which does not run on
+Gradle 9. You can remove the plugin from your build.
 
 ### Conan Projects
 

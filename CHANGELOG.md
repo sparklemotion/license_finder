@@ -18,6 +18,7 @@
 ### Removed
 
 * The `conan` package manager no longer supports Conan 1. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+* Remove the `govendor` package manager. `govendor` is deprecated in favor of Go modules, and it fails with Go 1.27. `--enabled-package-managers govendor`, or `govendor` in `enabled_package_managers`, now raises `Unsupported package manager: govendor`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Changed
 

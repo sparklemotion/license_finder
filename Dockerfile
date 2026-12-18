@@ -90,7 +90,6 @@ ENV PATH=$PATH:$GOPATH/bin
 RUN mkdir /gopath && \
     go install github.com/tools/godep@latest && \
     go install github.com/FiloSottile/gvt@latest && \
-    go install github.com/kardianos/govendor@latest && \
     go clean -cache
 
 #install glide

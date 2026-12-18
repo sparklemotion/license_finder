@@ -455,23 +455,6 @@ module LicenseFinder
     #   end
     # end
 
-    class GovendorProject < Project
-      def add_dep
-        clone('gopath_govendor')
-      end
-
-      def install
-        orig_gopath = ENV['GOPATH']
-        ENV['GOPATH'] = "#{project_dir}/gopath_govendor"
-        shell_out('govendor sync')
-        ENV['GOPATH'] = orig_gopath
-      end
-
-      def shell_out(command)
-        ProjectDir.new(Paths.project.join('gopath_govendor', 'src')).shell_out(command)
-      end
-    end
-
     class CompositeProject < Project
       def add_dep
         clone('single-module-gradle')

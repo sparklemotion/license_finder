@@ -31,7 +31,7 @@
 
 ### Docker image
 
-* The image has Conan 2.35.0, up from 1.51.3. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+* The image has Conan 2.35.0 in its own virtualenv, up from 1.51.3. - [#183](https://github.com/sparklemotion/license_finder/pull/183), [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image runs License Finder on Ruby 4.0.10, up from 3.2.3. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
 * The image installs Ruby with [mise](https://mise.jdx.dev/) instead of rvm, so the `rvm` command is gone. To use another Ruby in the image, run `mise install ruby@VERSION` and `mise exec ruby@VERSION -- COMMAND`. - [#168](https://github.com/sparklemotion/license_finder/pull/168)
 * The image's `CMD` is in exec form. It still starts a login shell in `/scan`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
@@ -40,6 +40,8 @@
 * The image has Node.js 26, up from 18. It installs yarn 1 with npm instead of from the yarn apt repository. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's OpenJDK 21 instead of JDK 12, Gradle 8.14.3, up from 5.6.4, and sbt 1.13.2, up from 1.3.3. A project whose Gradle wrapper is older than 8.5 does not run on JDK 21. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Go 1.27.5, up from 1.17.13, and glide 0.13.3 from its GitHub release. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Ubuntu's Python 3.14 and pip 25.1.1, with `PIP_BREAK_SYSTEM_PACKAGES=1` and `PIP_IGNORE_INSTALLED=1` set. It no longer pins pip to 20.0.2. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image installs conda from Miniforge instead of Miniconda. Its only channel is conda-forge, which needs no Anaconda terms of service. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ## [7.2.3] / 2026-12-11
 

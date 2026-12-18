@@ -129,7 +129,7 @@ module LicenseFinder
       end
 
       def add_channels(*list_of_channels)
-        list_of_channels = %w[defaults conda-forge] if list_of_channels.empty?
+        list_of_channels = %w[conda-forge] if list_of_channels.empty?
         add_to_file('environment.yml', "channels: [#{list_of_channels.join(',')}]")
       end
 
@@ -146,6 +146,10 @@ module LicenseFinder
     class PipProject < Project
       def add_dep
         add_to_file('requirements.txt', 'rsa==3.1.4')
+      end
+
+      def add_dep_installed_by_ubuntu
+        add_to_file('requirements.txt', 'requests==2.25.1')
       end
 
       def add_dep_with_platform(platform)

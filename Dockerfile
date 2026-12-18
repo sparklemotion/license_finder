@@ -4,13 +4,15 @@ WORKDIR /tmp
 
 # Versioning
 ARG DEBIAN_FRONTEND=noninteractive
-ARG PIP3_INSTALL_VERSION=20.0.2
 ARG NODE_MAJOR=26
 ARG GO_LANG_VERSION=1.27.5
 ARG SBT_VERSION=1.13.2
 ARG SBT_SHA256=074d603e6ffded274e59d90e717de785c6912538b477e84f2443124eecb65025
 ARG GRADLE_VERSION=8.14.3
 ARG GRADLE_SHA256=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+ARG CONAN_VERSION=2.35.0
+ARG MINIFORGE_VERSION=26.9.4-2
+ARG MINIFORGE_SHA256=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # programs needed for building
@@ -44,10 +46,13 @@ RUN curl -fL -o rebar3 https://github.com/erlang/rebar3/releases/download/3.23.0
     chmod +x rebar3 && \
     mv rebar3 /usr/local/bin/rebar3
 
-# install and update python and python-pip
-RUN apt -q update && apt install -y python3-pip && \
-    rm -rf /var/lib/apt/lists/* && \
-    python3 -m pip install pip==$PIP3_INSTALL_VERSION --upgrade
+# install python and pip
+# PEP 668 stops pip from installing into the system Python. Allow it, so that `pip install` works for projects scanned in the image.
+# pip cannot uninstall the Python packages that Ubuntu installed, so install a project's own copy beside them.
+ENV PIP_BREAK_SYSTEM_PACKAGES=1 \
+    PIP_IGNORE_INSTALLED=1
+RUN apt -q update && apt install -y python3 python3-pip python3-dev python3-venv && \
+    rm -rf /var/lib/apt/lists/*
 
 # install jdk 21 and maven
 # Gradle 8.14 runs on Java 24 or older, so install JDK 21 and not Ubuntu's default JDK 25.
@@ -128,12 +133,10 @@ RUN make && make install
 WORKDIR /
 
 # install conan
-RUN apt -q update && apt install -y python3-dev && rm -rf /var/lib/apt/lists/* && \
-    pip install --no-cache-dir --ignore-installed six --ignore-installed colorama \
-    --ignore-installed requests --ignore-installed chardet \
-    --ignore-installed urllib3 \
-    --upgrade setuptools && \
-    pip3 install --no-cache-dir -Iv conan==2.35.0 && \
+# Conan pins old versions of libraries that Ubuntu also installs, so give it its own virtualenv.
+RUN python3 -m venv /opt/conan && \
+    /opt/conan/bin/pip install --no-cache-dir conan==${CONAN_VERSION} && \
+    ln -s /opt/conan/bin/conan /usr/local/bin/conan && \
     conan profile detect
 
 # install NuGet (w. mono)
@@ -168,16 +171,13 @@ RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 4F4EA0AAE5
     php -r "unlink('composer-setup.php');" &&\
     mv composer.phar /usr/bin/composer
 
-# install miniconda
-# See https://docs.conda.io/en/latest/miniconda_hashes.html
-# for latest versions and SHAs.
-RUN  \
-    conda_installer=Miniconda3-py38_4.9.2-Linux-x86_64.sh &&\
-    ref='1314b90489f154602fd794accfc90446111514a5a72fe1f71ab83e07de9504a7' &&\
-    wget -q https://repo.anaconda.com/miniconda/${conda_installer} &&\
-    sha=`openssl sha256 "${conda_installer}" | cut -d' ' -f2` &&\
-    ([ "$sha" = "${ref}" ] || (echo "Verification failed: ${sha} != ${ref}"; false)) &&\
-    (echo; echo "yes") | sh "${conda_installer}"
+WORKDIR /tmp
+# install conda with Miniforge, whose only channel is conda-forge, so that no terms of service need accepting.
+# The path stays ~/miniconda3, where license_finder looks for conda.
+RUN curl -fsSLO "https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh" &&\
+    echo "${MINIFORGE_SHA256}  Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh" | sha256sum -c - &&\
+    bash "Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh" -b -p /root/miniconda3 &&\
+    rm "Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh"
 
 # install Swift Package Manager
 # Based on https://github.com/apple/swift-docker/blob/main/5.8/ubuntu/22.04/Dockerfile

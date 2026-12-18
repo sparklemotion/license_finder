@@ -22,8 +22,8 @@ and give you an actionable exception report.
 | Project Type | Package Manager | Tested on Version |
 | ------------ |-----------------|------------------:|
 | Ruby Gems    | bundler         | 2.3.7 |
-| Python 2.7 Eggs  | pip2            | 19.0.2 |
-| Python 3.5 Eggs  | pip3            | 20.0.2 |
+| Python 3 Eggs  | pip3            | 25.1.1 |
+| C++, C       | conan           | 2.35.0 |
 | Node.js      | npm             | 11.21.3 |
 | Bower        | bower           | 1.8.14 |
 | Nuget (without license discovery) | nuget           | 4.7.1.5393 |
@@ -41,7 +41,6 @@ and give you an actionable exception report.
 * Elixir (via `mix`)
 * Golang (via `gvt`, `glide`,`dep` and `trash`)
 * JavaScript (via `yarn`)
-* C++/C (via `conan`)
 * Rust (via `cargo`)
 * PHP (via `composer`)
 * Python (via `Conda`, `pipenv`)

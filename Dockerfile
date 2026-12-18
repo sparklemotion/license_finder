@@ -3,11 +3,11 @@ FROM ubuntu:jammy@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac3
 WORKDIR /tmp
 
 # Versioning
-ENV PIP3_INSTALL_VERSION 20.0.2
-ENV GO_LANG_VERSION 1.17.13
-ENV SBT_VERSION 1.3.3
-ENV GRADLE_VERSION 5.6.4
-ENV COMPOSER_ALLOW_SUPERUSER 1
+ARG PIP3_INSTALL_VERSION=20.0.2
+ARG GO_LANG_VERSION=1.17.13
+ARG SBT_VERSION=1.3.3
+ARG GRADLE_VERSION=5.6.4
+ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # programs needed for building
 RUN apt -q update && apt install -y \
@@ -86,11 +86,10 @@ ENV PATH=/root/gradle/bin:$PATH
 #install go
 WORKDIR /go
 RUN wget https://dl.google.com/go/go$GO_LANG_VERSION.linux-amd64.tar.gz -O go.tar.gz && tar --strip-components=1 -xf go.tar.gz && rm -f go.tar.gz
-ENV GOROOT /go
+ENV GOROOT=/go
 ENV PATH=$PATH:/go/bin
 
 # godep is now required for license_finder to work for project that are still managed with GoDep
-ENV GOROOT=/go
 ENV GOPATH=/gopath
 ENV PATH=$PATH:$GOPATH/bin
 
@@ -324,4 +323,4 @@ RUN bash -lc "cd /LicenseFinder && bundle config set no-cache 'true' && bundle i
 
 WORKDIR /
 
-CMD cd /scan && /bin/bash -l
+CMD ["/bin/bash", "-c", "cd /scan && exec /bin/bash -l"]

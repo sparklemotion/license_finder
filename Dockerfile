@@ -10,6 +10,8 @@ ARG SBT_VERSION=1.13.2
 ARG SBT_SHA256=074d603e6ffded274e59d90e717de785c6912538b477e84f2443124eecb65025
 ARG GRADLE_VERSION=8.14.3
 ARG GRADLE_SHA256=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+ARG REBAR3_VERSION=3.28.1
+ARG ELIXIR_VERSION=1.20.5
 ARG CONAN_VERSION=2.35.0
 ARG MINIFORGE_VERSION=26.9.4-2
 ARG MINIFORGE_SHA256=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
@@ -42,7 +44,7 @@ RUN npm install -g yarn@1 bower pnpm && \
     yarn --version && bower --version && pnpm --version
 
 # install rebar3
-RUN curl -fL -o rebar3 https://github.com/erlang/rebar3/releases/download/3.23.0/rebar3 && \
+RUN curl -fL -o rebar3 https://github.com/erlang/rebar3/releases/download/${REBAR3_VERSION}/rebar3 && \
     chmod +x rebar3 && \
     mv rebar3 /usr/local/bin/rebar3
 
@@ -122,15 +124,14 @@ ENV LC_ALL=en_US.UTF-8
 RUN curl https://sh.rustup.rs -sSf | bash -ls -- -y --profile minimal
 ENV PATH=$PATH:/root/.cargo/bin
 
-#install mix
-RUN curl -1sLf 'https://dl.cloudsmith.io/public/rabbitmq/rabbitmq-erlang/setup.deb.sh' | bash
+# install erlang and mix
 RUN apt -q update && apt install -y erlang && rm -rf /var/lib/apt/lists/*
-# Install Elixir
 WORKDIR /tmp/elixir-build
-RUN git clone --branch v1.16.3 --depth 1 https://github.com/elixir-lang/elixir.git
-WORKDIR elixir
+RUN git clone --branch v${ELIXIR_VERSION} --depth 1 https://github.com/elixir-lang/elixir.git
+WORKDIR /tmp/elixir-build/elixir
 RUN make && make install
 WORKDIR /
+RUN rm -rf /tmp/elixir-build
 
 # install conan
 # Conan pins old versions of libraries that Ubuntu also installs, so give it its own virtualenv.

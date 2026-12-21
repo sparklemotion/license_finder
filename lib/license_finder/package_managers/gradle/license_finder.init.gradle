@@ -69,7 +69,7 @@ allprojects {
           if (licenses || parent == null || parent.isEmpty()) {
             licensesByModule[module] = licenses
           } else {
-            next[module] = [parent.groupId.text(), parent.artifactId.text(), parent.version.text()]
+            next[module] = [parent.groupId.text().trim(), parent.artifactId.text().trim(), parent.version.text().trim()]
           }
         }
         pending = next

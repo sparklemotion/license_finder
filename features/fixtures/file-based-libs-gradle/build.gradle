@@ -1,7 +1,3 @@
-plugins {
-    id 'com.github.hierynomus.license' version '0.16.1'
-}
-
 repositories {
     mavenCentral()
 }
@@ -13,8 +9,4 @@ dependencies {
 
     // Import external libraries that are **not** available to download via repo
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-}
-
-downloadLicenses {
-    dependencyConfiguration "runtimeClasspath"
 }

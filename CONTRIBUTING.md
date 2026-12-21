@@ -125,7 +125,7 @@ JAVA_OPTS='-client -XX:+TieredCompilation -XX:TieredStopAtLevel=1' JRUBY_OPTS='-
 
 ### Gradle
 
-You'll need a gradle version >= 1.8.
+You'll need Gradle 7 or later.
 
 ## Releasing
 

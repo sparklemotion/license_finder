@@ -1,0 +1,91 @@
+// license_finder runs this init script with `gradle --init-script`. For each project, the
+// licenseFinderReport task writes the dependencies of one configuration, and the licenses that
+// each dependency's POM declares, to a JSON file in the directory named by -PlicenseFinderOutputDir.
+
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+allprojects {
+  def project = it
+  tasks.register('licenseFinderReport') {
+    def projectPath = project.path
+    def configurationName = project.findProperty('licenseFinderConfiguration') ?: 'runtimeClasspath'
+    def outputFile = new File(
+      project.property('licenseFinderOutputDir').toString(),
+      URLEncoder.encode(projectPath, 'UTF-8') + '.json'
+    )
+    def configurations = project.configurations
+    def dependencyHandler = project.dependencies
+
+    doLast {
+      def configuration = configurations.findByName(configurationName)
+      if (configuration == null && configurationName != 'runtimeClasspath') {
+        configuration = configurations.findByName('runtimeClasspath')
+        if (configuration != null) {
+          logger.warn("license_finder: project '${projectPath}' has no configuration '${configurationName}', so it reports 'runtimeClasspath'")
+        }
+      }
+      if (configuration == null) return
+
+      def pomsByCoordinates = [:]
+      def pomFor = { List<List<String>> coordinates ->
+        def missing = coordinates.findAll { !pomsByCoordinates.containsKey(it) }.unique()
+        if (missing) {
+          def query = dependencyHandler.createArtifactResolutionQuery()
+          missing.each { query.forModule(it[0], it[1], it[2]) }
+          query.withArtifacts(MavenModule, MavenPomArtifact).execute().resolvedComponents.each { component ->
+            def id = component.id
+            def pom = component.getArtifacts(MavenPomArtifact).find { it instanceof ResolvedArtifactResult }
+            pomsByCoordinates[[id.group, id.module, id.version]] =
+              pom ? new XmlSlurper().parse(pom.file) : null
+          }
+          missing.each { pomsByCoordinates.putIfAbsent(it, null) }
+        }
+        coordinates.collect { pomsByCoordinates[it] }
+      }
+
+      // An artifact view leaves out components with no artifact, such as a platform or a relocated module.
+      def artifacts = configuration.incoming.artifactView {
+        componentFilter { !(it instanceof ProjectComponentIdentifier) }
+      }.artifacts.artifacts
+      def modules = artifacts*.id*.componentIdentifier.findAll { it instanceof ModuleComponentIdentifier }.unique()
+
+      def licensesByModule = [:]
+      def pending = modules.collectEntries { [(it): [it.group, it.module, it.version]] }
+      for (int depth = 0; pending && depth < 10; depth++) {
+        def poms = pomFor(pending.values() as List)
+        def next = [:]
+        pending.keySet().toList().eachWithIndex { module, index ->
+          def pom = poms[index]
+          def licenses = pom == null ? [] : pom.licenses.license.collect { license ->
+            [name: license.name.text().trim() ?: license.url.text().trim(), url: license.url.text().trim()]
+          }.findAll { it.name }
+          def parent = pom?.parent
+          if (licenses || parent == null || parent.isEmpty()) {
+            licensesByModule[module] = licenses
+          } else {
+            next[module] = [parent.groupId.text().trim(), parent.artifactId.text().trim(), parent.version.text().trim()]
+          }
+        }
+        pending = next
+      }
+      pending.keySet().each { licensesByModule[it] = [] }
+
+      def dependencies = modules.collect { module ->
+        [name: "${module.group}:${module.module}:${module.version}".toString(), license: licensesByModule[module]]
+      }
+
+      dependencies += artifacts
+        .findAll { !(it.id.componentIdentifier instanceof ModuleComponentIdentifier) }
+        .collect { [name: it.file.name, license: []] }
+
+      outputFile.parentFile.mkdirs()
+      outputFile.text = JsonOutput.toJson(dependencies)
+    }
+  }
+}

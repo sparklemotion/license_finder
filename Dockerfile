@@ -8,8 +8,8 @@ ARG NODE_MAJOR=26
 ARG GO_LANG_VERSION=1.27.5
 ARG SBT_VERSION=1.13.2
 ARG SBT_SHA256=074d603e6ffded274e59d90e717de785c6912538b477e84f2443124eecb65025
-ARG GRADLE_VERSION=8.14.3
-ARG GRADLE_SHA256=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+ARG GRADLE_VERSION=9.9.4
+ARG GRADLE_SHA256=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
 ARG REBAR3_VERSION=3.28.1
 ARG ELIXIR_VERSION=1.20.5
 ARG CONAN_VERSION=2.35.0
@@ -59,11 +59,9 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1 \
 RUN apt -q update && apt install -y python3 python3-pip python3-dev python3-venv && \
     rm -rf /var/lib/apt/lists/*
 
-# install jdk 21 and maven
-# Gradle 8.14 runs on Java 24 or older, so install JDK 21 and not Ubuntu's default JDK 25.
-RUN apt -q update && apt install -y openjdk-21-jdk-headless maven && \
+# install Ubuntu's default jdk and maven
+RUN apt -q update && apt install -y default-jdk-headless maven && \
     rm -rf /var/lib/apt/lists/*
-ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 RUN java -version
 
 # install sbt
@@ -242,7 +240,7 @@ FROM toolchain AS ci
 # On a 429, Maven waits up to 315 seconds for each file. Fail after one 5-second wait instead,
 # and stop a stalled download after 60 seconds instead of 30 minutes.
 ENV MAVEN_OPTS="-Dmaven.wagon.httpconnectionManager.maxBackoffSeconds=10 -Dmaven.wagon.rto=60000"
-# Gradle deletes the Gradle 8.14.3 wrapper distribution and caches after 30 days without use, and the image keeps their build-time dates.
+# Gradle deletes the wrapper's Gradle distribution and caches after 30 days without use, and the image keeps their build-time dates.
 RUN mkdir -p /root/.gradle && echo org.gradle.cache.cleanup=false >> /root/.gradle/gradle.properties
 COPY spec/fixtures/maven-with-subprojects /tmp/fixtures/maven-with-subprojects
 COPY spec/fixtures/gradle-with-subprojects /tmp/fixtures/gradle-with-subprojects
@@ -267,6 +265,7 @@ COPY features/fixtures/file-based-libs-gradle /tmp/fixtures/gradle/file-based-li
 COPY features/fixtures/alternate-build-file-gradle /tmp/fixtures/gradle/alternate-build-file-gradle
 COPY features/fixtures/kts-build-file-gradle /tmp/fixtures/gradle/kts-build-file-gradle
 COPY features/fixtures/sbt /tmp/fixtures/sbt
+COPY lib/license_finder/package_managers/gradle/license_finder.init.gradle /tmp/fixtures/license_finder.init.gradle
 RUN set -e; \
     for dir in /tmp/fixtures/maven /tmp/fixtures/maven-no-deps; do \
       (cd "$dir" \
@@ -275,7 +274,8 @@ RUN set -e; \
         && mvn help:evaluate -Dexpression=settings.localRepository -q -Doutput=/dev/null); \
     done; \
     for dir in /tmp/fixtures/gradle/*; do \
-      (cd "$dir" && gradle --no-daemon downloadLicenses properties > /dev/null); \
+      (cd "$dir" && gradle --no-daemon --no-configuration-cache --init-script /tmp/fixtures/license_finder.init.gradle \
+        -PlicenseFinderOutputDir=/tmp/fixtures/licenses licenseFinderReport properties > /dev/null); \
     done; \
     (cd /tmp/fixtures/sbt && sbt update dumpLicenseReport); \
     rm -rf /tmp/fixtures

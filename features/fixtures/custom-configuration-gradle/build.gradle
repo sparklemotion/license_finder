@@ -1,0 +1,11 @@
+allprojects {
+    repositories {
+        maven { url = uri("${rootDir}/repo") }
+    }
+}
+
+apply plugin: 'java'
+
+dependencies {
+    testImplementation 'com.example:test-only:1.0'
+}

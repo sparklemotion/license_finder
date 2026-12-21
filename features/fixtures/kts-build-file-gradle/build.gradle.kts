@@ -1,10 +1,6 @@
-gradle.startParameter.excludedTaskNames += "licenseMain"
-gradle.startParameter.excludedTaskNames += "licenseTest"
-
 plugins {
     application
     kotlin("jvm") version "2.5.0"
-    id ("com.github.hierynomus.license") version "0.16.1"
 }
 
 application {
@@ -20,8 +16,4 @@ dependencies {
 
 repositories {
     mavenCentral()
-}
-
-configure<nl.javadude.gradle.plugins.license.DownloadLicensesExtension> {
-    dependencyConfiguration = "runtimeClasspath"
 }

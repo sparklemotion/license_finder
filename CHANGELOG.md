@@ -21,10 +21,13 @@
 
 * The `conan` package manager no longer supports Conan 1. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * Remove the `govendor` package manager. `govendor` is deprecated in favor of Go modules, and it fails with Go 1.27. `--enabled-package-managers govendor`, or `govendor` in `enabled_package_managers`, now raises `Unsupported package manager: govendor`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The `gradle` package manager no longer supports Gradle 6 or older. On Gradle 6, `license_finder` fails with `unable to resolve class groovy.xml.XmlSlurper`. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
 * Remove NuGet 3.5.0, which `license_finder` used for projects with a `.vcproj` file. They use the current `nuget.exe`, like other projects. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Changed
 
+* The `gradle` package manager supports Gradle 7 or later, including Gradle 9, and Gradle projects no longer need the [license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin). `license_finder` runs Gradle with an init script that reports the dependencies in each project's `runtimeClasspath` configuration and the licenses in their POMs. A build that still applies the plugin needs no change, and you can remove the plugin. A build that set the plugin's `dependencyConfiguration` to another configuration must set `licenseFinderConfiguration` in `gradle.properties` instead. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
+* When a POM names a license only by its URL, the `gradle` package manager reports the URL as the license name. Before, the name was empty. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
 * The `conan` package manager runs `conan install .` only when you pass `--prepare` or `--prepare-no-fail`, because `conan graph info` does not need it. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 
 ### Docker image
@@ -36,7 +39,7 @@
 * The image no longer sets `GO_LANG_VERSION`, `SBT_VERSION`, `GRADLE_VERSION` or `PIP3_INSTALL_VERSION` in the environment. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image is based on Ubuntu 26.04, up from 22.04. It has `brz`, which provides the `bzr` command. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Node.js 26, up from 18. It installs yarn 1 with npm instead of from the yarn apt repository. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
-* The image has Ubuntu's OpenJDK 21 instead of JDK 12, Gradle 8.14.3, up from 5.6.4, and sbt 1.13.2, up from 1.3.3. A project whose Gradle wrapper is older than 8.5 does not run on JDK 21. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The image has Ubuntu's OpenJDK 25 instead of JDK 12, Gradle 9.9.4, up from 5.6.4, and sbt 1.13.2, up from 1.3.3. A project whose Gradle wrapper is older than 9.1 does not run on JDK 25. - [#180](https://github.com/sparklemotion/license_finder/pull/180), [#184](https://github.com/sparklemotion/license_finder/pull/184)
 * The image has Go 1.27.5, up from 1.17.13, and glide 0.13.3 from its GitHub release. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image has Ubuntu's Python 3.14 and pip 25.1.1, with `PIP_BREAK_SYSTEM_PACKAGES=1` and `PIP_IGNORE_INSTALLED=1` set. It no longer pins pip to 20.0.2. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The image installs conda from Miniforge instead of Miniconda. Its only channel is conda-forge, which needs no Anaconda terms of service. - [#180](https://github.com/sparklemotion/license_finder/pull/180)

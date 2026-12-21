@@ -292,6 +292,12 @@ module LicenseFinder
           clone('file-based-libs-gradle')
         end
       end
+
+      class ParentPom < Project
+        def add_dep
+          clone('parent-pom-gradle')
+        end
+      end
     end
 
     class AlternateBuildFileGradleProject < Project

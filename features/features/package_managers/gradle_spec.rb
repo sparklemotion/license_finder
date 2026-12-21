@@ -20,6 +20,12 @@ describe 'Gradle Dependencies' do
     expect(java_developer).to be_seeing_line 'hamcrest-core, 1.3, "New BSD"'
   end
 
+  specify 'show the license from a parent POM whose coordinates span lines' do
+    LicenseFinder::TestingDSL::GradleProject::ParentPom.create
+    java_developer.run_license_finder('parent-pom-gradle')
+    expect(java_developer).to be_seeing_line 'child, 1.0, MIT'
+  end
+
   specify 'do not show a platform, which has no artifact' do
     LicenseFinder::TestingDSL::GradleProject.create
     java_developer.run_license_finder('single-module-gradle')

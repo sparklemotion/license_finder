@@ -1,0 +1,9 @@
+apply plugin: 'java'
+
+repositories {
+    maven { url = uri('repo') }
+}
+
+dependencies {
+    implementation 'com.example:child:1.0'
+}

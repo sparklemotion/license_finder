@@ -21,11 +21,13 @@
 
 * The `conan` package manager no longer supports Conan 1. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * Remove the `govendor` package manager. `govendor` is deprecated in favor of Go modules, and it fails with Go 1.27. `--enabled-package-managers govendor`, or `govendor` in `enabled_package_managers`, now raises `Unsupported package manager: govendor`. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
+* The `gradle` package manager no longer supports Gradle 6 or older. On Gradle 6, `license_finder` fails with `unable to resolve class groovy.xml.XmlSlurper`. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
 * Remove NuGet 3.5.0, which `license_finder` used for projects with a `.vcproj` file. They use the current `nuget.exe`, like other projects. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 
 ### Changed
 
 * The `gradle` package manager supports Gradle 7 or later, including Gradle 9, and Gradle projects no longer need the [license-gradle-plugin](https://github.com/hierynomus/license-gradle-plugin). `license_finder` runs Gradle with an init script that reports the dependencies in each project's `runtimeClasspath` configuration and the licenses in their POMs. A build that still applies the plugin needs no change, and you can remove the plugin. A build that set the plugin's `dependencyConfiguration` to another configuration must set `licenseFinderConfiguration` in `gradle.properties` instead. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
+* When a POM names a license only by its URL, the `gradle` package manager reports the URL as the license name. Before, the name was empty. - [#184](https://github.com/sparklemotion/license_finder/pull/184)
 * The `conan` package manager runs `conan install .` only when you pass `--prepare` or `--prepare-no-fail`, because `conan graph info` does not need it. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 
 ### Docker image

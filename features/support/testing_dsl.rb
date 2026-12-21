@@ -298,6 +298,12 @@ module LicenseFinder
           clone('parent-pom-gradle')
         end
       end
+
+      class CustomConfiguration < Project
+        def add_dep
+          clone('custom-configuration-gradle')
+        end
+      end
     end
 
     class AlternateBuildFileGradleProject < Project

@@ -1,0 +1,7 @@
+configurations {
+    runtimeClasspath
+}
+
+dependencies {
+    runtimeClasspath 'com.example:runtime-only:1.0'
+}

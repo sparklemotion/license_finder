@@ -26,6 +26,20 @@ describe 'Gradle Dependencies' do
     expect(java_developer).to be_seeing_line 'child, 1.0, MIT'
   end
 
+  specify 'show the dependencies of the configuration named by licenseFinderConfiguration' do
+    LicenseFinder::TestingDSL::GradleProject::CustomConfiguration.create
+    java_developer.run_license_finder('custom-configuration-gradle')
+    expect(java_developer).to be_seeing_line 'test-only, 1.0, "Apache 2.0"'
+  end
+
+  specify 'show runtimeClasspath, with a warning, for a project without the configuration named by licenseFinderConfiguration' do
+    LicenseFinder::TestingDSL::GradleProject::CustomConfiguration.create
+    project_dir = LicenseFinder::TestingDSL::Paths.project('my_app/custom-configuration-gradle')
+    java_developer.execute_command("license_finder --project_path #{project_dir}")
+    expect(java_developer).to be_seeing_line 'runtime-only, 1.0, MIT'
+    expect(java_developer).to be_seeing "project ':sub' has no configuration 'testRuntimeClasspath', so it reports 'runtimeClasspath'"
+  end
+
   specify 'do not show a platform, which has no artifact' do
     LicenseFinder::TestingDSL::GradleProject.create
     java_developer.run_license_finder('single-module-gradle')

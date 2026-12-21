@@ -79,6 +79,35 @@ module LicenseFinder
       end
     end
 
+    describe '#command_exists?' do
+      context 'on Windows, given a path' do
+        before do
+          allow(Platform).to receive(:windows?).and_return(true)
+        end
+
+        it 'returns true if the file exists' do
+          expect(SharedHelpers::Cmd).not_to receive(:run)
+          expect(subject.command_exists?(__FILE__)).to be(true)
+        end
+
+        it 'returns false if the file does not exist' do
+          expect(SharedHelpers::Cmd).not_to receive(:run)
+          expect(subject.command_exists?(File.join(__dir__, 'mvnw.cmd'))).to be(false)
+        end
+      end
+
+      context 'on Windows, given a file name' do
+        before do
+          allow(Platform).to receive(:windows?).and_return(true)
+        end
+
+        it 'searches the PATH with where' do
+          expect(SharedHelpers::Cmd).to receive(:run).with('where mvn').and_return(['', '', cmd_success])
+          expect(subject.command_exists?('mvn')).to be(true)
+        end
+      end
+    end
+
     describe '#prepare' do
       context 'when there is a prepare_command' do
         let(:prepare_error) { /Prepare command .* failed/ }

@@ -244,3 +244,43 @@ jobs:
             --workdir /tmp/build/LicenseFinder)
           "${docker_run[@]}" "${IMAGE}" bin/setup
           "${docker_run[@]}" --network "${NETWORK}" "${IMAGE}" bin/ci features "${SHARD}"
+
+  # Linux CI cannot run the code that license_finder runs only on macOS or Windows, so these jobs run the features
+  # tagged macos or windows, and nothing else, on the newest Ruby release that the spec job tests.
+  macos:
+    name: features (macos)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - &setup-ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "4.0"
+      # On macOS, bin/setup also installs CocoaPods, a development dependency in the gemspec.
+      # The runner image has Xcode and Carthage.
+      - run: bin/setup
+      - run: rake install
+      - run: rspec --color --format d --tag macos features/features
+
+  windows:
+    name: features (windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      # With the Gradle daemon on, the Windows Gradle feature never finished, probably because the daemon holds the output pipe open.
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+    steps:
+      - *checkout
+      - *setup-ruby
+      # The runner image has Gradle, Maven and NuGet.
+      - run: bin/setup
+      - run: rake install
+      - run: rspec --color --format d --tag windows features/features

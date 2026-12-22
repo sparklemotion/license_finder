@@ -14,6 +14,19 @@ describe 'Gradle Dependencies' do
     expect(java_developer).to be_seeing_line 'junit, 4.11, "Common Public License Version 1.0"'
   end
 
+  specify 'are shown in reports for a project with gradlew.bat', windows: true do
+    LicenseFinder::TestingDSL::GradleProject::Wrapper.create
+    java_developer.run_license_finder('gradle-wrapper')
+    expect(java_developer).to be_seeing_line 'junit, 4.11, "Common Public License Version 1.0"'
+    expect(LicenseFinder::TestingDSL::Paths.project('my_app/gradle-wrapper').join('gradlew.bat.ran')).to exist
+  end
+
+  specify 'are shown in reports for a project without a wrapper on Windows', windows: true do
+    LicenseFinder::TestingDSL::GradleProject.create
+    java_developer.run_license_finder('single-module-gradle')
+    expect(java_developer).to be_seeing_line 'junit, 4.11, "Common Public License Version 1.0"'
+  end
+
   specify 'show the license that a dependency inherits from its parent POM' do
     LicenseFinder::TestingDSL::GradleProject.create
     java_developer.run_license_finder('single-module-gradle')

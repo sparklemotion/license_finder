@@ -14,6 +14,13 @@ describe 'Maven Dependencies' do
     expect(java_developer).to be_seeing_line 'junit, 4.13.1, "Eclipse Public License 1.0"'
   end
 
+  specify 'are shown in reports for a project with mvnw.cmd', windows: true do
+    LicenseFinder::TestingDSL::MavenWrapperProject.create
+    java_developer.run_license_finder('maven-wrapper')
+    expect(java_developer).to be_seeing_line 'junit, 4.13.1, "Eclipse Public License 1.0"'
+    expect(LicenseFinder::TestingDSL::Paths.project('my_app/maven-wrapper').join('mvnw.cmd.ran')).to exist
+  end
+
   context 'when using --maven_include_groups flag' do
     it 'shows the groupid' do
       LicenseFinder::TestingDSL::MavenProject.create

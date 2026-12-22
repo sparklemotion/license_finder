@@ -13,4 +13,10 @@ describe 'SPM Dependencies' do
     apple_platform_developer.run_license_finder
     expect(apple_platform_developer).to be_seeing_line 'URLSessionDecodable, 0.1.0, "Apache 2.0"'
   end
+
+  specify 'are shown in reports after --prepare on macOS', macos: true do
+    LicenseFinder::TestingDSL::SpmProject.create
+    apple_platform_developer.run_license_finder(nil, '--prepare')
+    expect(apple_platform_developer).to be_seeing_line 'URLSessionDecodable, 0.1.0, "Apache 2.0"'
+  end
 end

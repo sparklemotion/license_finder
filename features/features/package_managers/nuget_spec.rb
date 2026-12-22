@@ -13,4 +13,10 @@ describe 'Nuget Dependencies' do
     dotnet_developer.run_license_finder 'nuget'
     expect(dotnet_developer).to be_seeing_line 'NUnit, 2.6.4, unknown'
   end
+
+  specify 'are shown in reports after nuget restores them', windows: true do
+    LicenseFinder::TestingDSL::NugetProject.create
+    dotnet_developer.run_license_finder 'nuget/Fun.Test', '--prepare'
+    expect(dotnet_developer).to be_seeing_line 'NUnit, 2.6.4, unknown'
+  end
 end

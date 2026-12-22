@@ -36,15 +36,9 @@ module LicenseFinder
     end
 
     def package_management_command
-      if Platform.windows?
-        wrapper = 'gradlew.bat'
-        gradle = 'gradle.bat'
-      else
-        wrapper = './gradlew'
-        gradle = 'gradle'
-      end
+      wrapper = Platform.windows? ? 'gradlew.bat' : './gradlew'
 
-      File.exist?(File.join(project_path, wrapper)) ? wrapper : gradle
+      File.exist?(File.join(project_path, wrapper)) ? wrapper : 'gradle'
     end
 
     def project_root?

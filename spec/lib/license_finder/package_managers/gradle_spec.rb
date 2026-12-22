@@ -16,6 +16,13 @@ module LicenseFinder
 
     it_behaves_like 'a PackageManager'
 
+    describe '#package_management_command' do
+      it 'is gradle on Windows, so that where and cmd.exe find gradle.bat or gradle.exe' do
+        allow(Platform).to receive(:windows?).and_return(true)
+        expect(subject.package_management_command).to eq('gradle')
+      end
+    end
+
     describe '#current_packages' do
       let(:init_script) { Gradle::INIT_SCRIPT.to_s }
 

@@ -52,6 +52,9 @@ module LicenseFinder
     end
 
     def command_exists?(command)
+      # `where` rejects a path; it takes only a file name.
+      return File.exist?(command) if LicenseFinder::Platform.windows? && File.dirname(command) != '.'
+
       _stdout, _stderr, status =
         if LicenseFinder::Platform.windows?
           Cmd.run("where #{command}")

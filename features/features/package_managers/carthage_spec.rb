@@ -2,7 +2,7 @@
 
 require_relative '../../support/feature_helper'
 
-describe 'Carthage Dependencies', ios: true do
+describe 'Carthage Dependencies', macos: true do
   # As a developer on Apple platforms
   # I want to be able to manage Carthage dependencies
 

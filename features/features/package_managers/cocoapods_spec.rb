@@ -2,7 +2,7 @@
 
 require_relative '../../support/feature_helper'
 
-describe 'CocoaPods Dependencies', ios: true do
+describe 'CocoaPods Dependencies', macos: true do
   # As a Cocoa developer
   # I want to be able to manage CocoaPods dependencies
 

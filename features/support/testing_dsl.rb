@@ -254,6 +254,12 @@ module LicenseFinder
       end
     end
 
+    class MavenWrapperProject < Project
+      def add_dep
+        clone('maven-wrapper')
+      end
+    end
+
     class SbtProject < Project
       def add_dep
         install_fixture('sbt')
@@ -284,6 +290,12 @@ module LicenseFinder
       class MultiModule < Project
         def add_dep
           clone('multi-module-gradle')
+        end
+      end
+
+      class Wrapper < Project
+        def add_dep
+          clone('gradle-wrapper')
         end
       end
 
@@ -494,13 +506,16 @@ module LicenseFinder
       end
 
       def install
-        shell_out('carthage bootstrap')
+        shell_out('carthage bootstrap --no-build')
       end
     end
 
     class SpmProject < Project
       def add_dep
         install_fixture('Package.swift')
+        # xcodebuild resolves a package only if its target has sources.
+        project_dir.join('Sources', 'Test').mkpath
+        add_to_file('Sources/Test/main.swift', '')
       end
 
       def install

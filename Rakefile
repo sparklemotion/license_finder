@@ -15,14 +15,20 @@ RSpec::Core::RakeTask.new(:spec) do |t|
   t.rspec_opts = %w[--color]
 end
 
+# A feature tagged macos or windows runs only on that platform.
+def other_platform_exclusions
+  exclusions = []
+  exclusions += %w[--tag ~macos] unless LicenseFinder::Platform.darwin?
+  exclusions += %w[--tag ~windows] unless LicenseFinder::Platform.windows?
+  exclusions
+end
+
 namespace :features do
   desc 'Run test tagged \'focus\''
   RSpec::Core::RakeTask.new(:focus) do |t|
     t.fail_on_error = true
     t.pattern = './features/**/*_spec.rb'
-    opts = %w[--color --format d --tag focus]
-    opts += LicenseFinder::Platform.darwin? ? [] : %w[--tag ~ios]
-    t.rspec_opts = opts
+    t.rspec_opts = %w[--color --format d --tag focus] + other_platform_exclusions
   end
 end
 
@@ -55,9 +61,7 @@ desc 'Run all specs in features/, or only the shard named by FEATURES_SHARD (see
 RSpec::Core::RakeTask.new(:features) do |t|
   t.fail_on_error = true
   t.pattern = feature_specs(ENV['FEATURES_SHARD'])
-  opts = %w[--color --format d]
-  opts += LicenseFinder::Platform.darwin? ? [] : %w[--tag ~ios]
-  t.rspec_opts = opts
+  t.rspec_opts = %w[--color --format d] + other_platform_exclusions
 end
 
 desc 'Check for non-Ruby development dependencies.'

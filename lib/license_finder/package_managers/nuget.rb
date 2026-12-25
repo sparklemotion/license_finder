@@ -99,7 +99,7 @@ module LicenseFinder
         if stderr.include?('-PackagesDirectory')
           logger.info cmd, 'trying fallback prepare command', color: :magenta
 
-          cmd = "#{cmd} -PackagesDirectory /#{Dir.home}/.nuget/packages"
+          cmd = "#{cmd} -PackagesDirectory #{Dir.home}/.nuget/packages"
           stdout, stderr, status = Cmd.run(cmd)
           return if status.success?
 

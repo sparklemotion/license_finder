@@ -8,6 +8,7 @@
 
 ### Fixed
 
+* A license file with the older ISC wording, "use, copy, modify, and distribute", is reported as `ISC`. Before, only "and/or distribute" matched, so it was reported as `unknown`. - [#187](https://github.com/sparklemotion/license_finder/pull/187)
 * On Windows, `license_finder --prepare` restores a NuGet project that has a `packages.config` file and no solution file. Before, the retry with `-PackagesDirectory` failed with `The given path's format is not supported.`, because it passed `/C:/Users/...` as the directory. - [#186](https://github.com/sparklemotion/license_finder/pull/186)
 * On Windows, the `gradle` package manager runs `gradle`, not `gradle.bat`, for a project without a Gradle wrapper. Before, `license_finder` skipped the project when Gradle was installed without `gradle.bat` on the `PATH`, as Chocolatey installs it. - [#186](https://github.com/sparklemotion/license_finder/pull/186)
 * On Windows, the `maven` package manager scans a project that has a Maven wrapper, `mvnw.cmd`. Before, `license_finder` skipped the project and reported no dependencies, because its install check ran `where` on the wrapper's path, which `where` rejects. - [#186](https://github.com/sparklemotion/license_finder/pull/186)

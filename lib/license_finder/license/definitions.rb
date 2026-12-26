@@ -239,11 +239,20 @@ module LicenseFinder
       end
 
       def isc
+        # ISC.txt says "and/or distribute". The older wording, "and distribute",
+        # is in other licenses too, such as curl's, so ISC_alt.txt also requires
+        # the start of the ISC disclaimer.
+        matcher = AnyMatcher.new(
+          Matcher.from_template(Template.named('ISC')),
+          Matcher.from_template(Template.named('ISC_alt'))
+        )
+
         License.new(
           short_name: 'ISC',
           spdx_id: 'ISC',
           other_names: ['ISC License'],
-          url: 'http://en.wikipedia.org/wiki/ISC_license'
+          url: 'http://en.wikipedia.org/wiki/ISC_license',
+          matcher: matcher
         )
       end
 

@@ -306,6 +306,47 @@ describe LicenseFinder::License, 'ISC' do
   it 'should have correct license url' do
     expect(subject.url).to be 'http://en.wikipedia.org/wiki/ISC_license'
   end
+
+  let(:disclaimer) do
+    <<-LICENSE
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+    LICENSE
+  end
+
+  def grant(conjunction)
+    <<-LICENSE
+Copyright (c) 2025 Example Author
+
+Permission to use, copy, modify, #{conjunction} distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+    LICENSE
+  end
+
+  it 'should match the "and/or distribute" wording' do
+    expect(subject).to be_matches_text grant('and/or') + disclaimer
+  end
+
+  it 'should match the older "and distribute" wording' do
+    expect(subject).to be_matches_text grant('and') + disclaimer
+  end
+
+  it 'should not match "and distribute" followed by another disclaimer, as in the curl license' do
+    other_disclaimer = <<-LICENSE
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+    LICENSE
+
+    expect(subject).not_to be_matches_text grant('and') + other_disclaimer
+  end
 end
 
 describe LicenseFinder::License, 'LGPL' do

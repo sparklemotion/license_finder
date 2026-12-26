@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'fakefs/spec_helpers'
+require 'tmpdir'
 
 module LicenseFinder
   describe Dotnet do
@@ -33,6 +34,38 @@ module LicenseFinder
         expect(SharedHelpers::Cmd).to receive(:run).with('dotnet restore')
                                                    .and_return(['', '', cmd_success])
         dotnet.prepare
+      end
+    end
+
+    describe '#current_packages with a license file beside the nuspec' do
+      around do |example|
+        Dir.mktmpdir do |dir|
+          Dir.chdir(dir) { example.run }
+        end
+      end
+
+      let(:assets_json) do
+        <<-AJ
+        {
+          "libraries": {
+            "Thing/1.0.0": { "type": "package", "path": "thing/1.0.0", "files": ["thing.nuspec"] }
+          },
+          "packageFolders": { "packages": {} }
+        }
+        AJ
+      end
+
+      it 'recognizes the license file' do
+        FileUtils.mkdir_p ['app/obj', 'packages/thing/1.0.0/Docs']
+        File.write('app/obj/project.assets.json', assets_json)
+        File.write('packages/thing/1.0.0/thing.nuspec', <<-NUSPEC)
+          <package><metadata><license type="file">docs\\TERMS.md</license></metadata></package>
+        NUSPEC
+        File.write('packages/thing/1.0.0/Docs/terms.md', License::Template.named('MIT').content)
+
+        package = Dotnet.new(project_path: Pathname.new('app')).current_packages.first
+
+        expect(package.licenses.map(&:name)).to eq(['MIT'])
       end
     end
 
@@ -239,7 +272,7 @@ module LicenseFinder
   end
 
   describe Dotnet::PackageMetadata do
-    describe '#read_license_urls', skip: LicenseFinder.broken_fakefs? do
+    describe '#read_license_names', skip: LicenseFinder.broken_fakefs? do
       include FakeFS::SpecHelpers
 
       before do
@@ -261,7 +294,7 @@ module LicenseFinder
         possible_paths = %w[bar.nuspec foo.nuspec]
         package_metadata = Dotnet::PackageMetadata.new('arbitrary', 'arbitrary', possible_paths)
         expected_url = 'http://www.microsoft.com/web/webpi/eula/net_library_eula_ENU.htm'
-        expect(package_metadata.read_license_urls).to eq([expected_url])
+        expect(package_metadata.read_license_names).to eq([expected_url])
       end
     end
 

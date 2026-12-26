@@ -25,6 +25,9 @@ module LicenseFinder
 
     Dependency = Struct.new(:name, :version, :assembly)
 
+    # NuGet puts this in <licenseUrl> for tools that cannot read <license>
+    DEPRECATED_LICENSE_URL = 'aka.ms/deprecateLicenseUrl'
+
     def possible_package_paths
       path = project_path.join('vendor/*.nupkg')
       nuget_dir = Dir[path].map { |pkg| File.dirname(pkg) }.uniq
@@ -50,10 +53,7 @@ module LicenseFinder
 
     def current_packages
       dependencies.each_with_object({}) do |dep, memo|
-        licenses = license_urls(dep)
-        licenses&.map! do |license|
-          license.gsub('https://licenses.nuget.org/', '')
-        end
+        licenses = license_names(dep)
 
         path = Dir.glob("#{Dir.home}/.nuget/packages/#{dep.name.downcase}/#{dep.version}").first
 
@@ -62,7 +62,7 @@ module LicenseFinder
       end.values
     end
 
-    def license_urls(dep)
+    def license_names(dep)
       files = Dir["**/#{dep.name}.#{dep.version}.nupkg"]
 
       return nil if files.empty?
@@ -70,7 +70,10 @@ module LicenseFinder
       file = files.first
       Zip::File.open file do |zipfile|
         content = zipfile.read("#{dep.name}.nuspec")
-        Nuget.nuspec_license_urls(content)
+        Nuget.nuspec_license_names(content) do |license_path|
+          entry_name = Nuget.find_package_file(zipfile.entries.map(&:name), license_path)
+          entry_name && zipfile.find_entry(entry_name)
+        end
       end
     end
 
@@ -143,11 +146,37 @@ module LicenseFinder
       "which mono && ls #{nuget_binary}"
     end
 
-    def self.nuspec_license_urls(specfile_content)
+    # The block gets the path in <license type="file"> and returns that file
+    # from the package, or nil if the package does not have it.
+    def self.nuspec_license_names(specfile_content, &find_license_file)
       xml = REXML::Document.new(specfile_content)
-      REXML::XPath.match(xml, '//metadata//licenseUrl')
-                  .map(&:get_text)
-                  .map(&:to_s)
+      license = REXML::XPath.first(xml, '//metadata/license')
+      return nuspec_license_urls(xml) if license.nil?
+
+      value = license.text.to_s.strip
+      return [value] unless license.attributes['type'] == 'file'
+
+      license_file_names(value, &find_license_file)
     end
+
+    # Windows authors write <license> paths with backslashes and in any case
+    def self.find_package_file(file_names, license_path)
+      wanted = license_path.tr('\\', '/').delete_prefix('./')
+      file_names.find { |file_name| file_name.casecmp?(wanted) }
+    end
+
+    def self.nuspec_license_urls(xml)
+      REXML::XPath.match(xml, '//metadata//licenseUrl')
+                  .map { |url| url.get_text.to_s }
+                  .reject { |url| url.include?(DEPRECATED_LICENSE_URL) }
+                  .map { |url| url.gsub('https://licenses.nuget.org/', '') }
+    end
+
+    def self.license_file_names(license_path)
+      file = yield(license_path)
+      license = file && PossibleLicenseFile.new(file).license
+      license ? [license.name] : []
+    end
+    private_class_method :nuspec_license_urls, :license_file_names
   end
 end

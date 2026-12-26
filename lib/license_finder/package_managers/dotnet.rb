@@ -41,18 +41,23 @@ module LicenseFinder
         @possible_spec_paths = possible_spec_paths
       end
 
-      def read_license_urls
-        raw_licenses = possible_spec_paths.flat_map do |path|
-          Nuget.nuspec_license_urls(File.read(path)) if File.exist? path
-        end.compact
-
-        raw_licenses&.map! do |license|
-          license.gsub('https://licenses.nuget.org/', '')
-        end
+      def read_license_names
+        possible_spec_paths.select { |path| File.exist?(path) }
+                           .flat_map { |path| license_names_from(path) }
       end
 
       def ==(other)
         other.name == name && other.version == version && other.possible_spec_paths == possible_spec_paths
+      end
+
+      private
+
+      def license_names_from(spec_path)
+        package_dir = File.dirname(spec_path)
+        Nuget.nuspec_license_names(File.read(spec_path)) do |license_path|
+          file_name = Nuget.find_package_file(Dir.glob('**/*', base: package_dir), license_path)
+          file_name && Pathname(package_dir).join(file_name)
+        end
       end
     end
 
@@ -67,7 +72,7 @@ module LicenseFinder
                           .uniq { |d| [d.name, d.version] }
       package_metadatas.map do |d|
         path = Dir.glob("#{Dir.home}/.nuget/packages/#{d.name.downcase}/#{d.version}").first
-        NugetPackage.new(d.name, d.version, spec_licenses: d.read_license_urls, install_path: path)
+        NugetPackage.new(d.name, d.version, spec_licenses: d.read_license_names, install_path: path)
       end
     end
 

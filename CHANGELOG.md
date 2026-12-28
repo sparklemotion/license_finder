@@ -15,6 +15,7 @@
 * `sbt` reports a dependency's version without the homepage that current `sbt-license-report` releases append to it. - [#180](https://github.com/sparklemotion/license_finder/pull/180)
 * The `conan` package manager supports Conan 2. Before, it reported no packages, or hung, on a Conan 2 project. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * The `conan` package manager reports the license that each package's recipe declares, as `conan graph info` shows it. Before, it read a license file that the conanfile's `[imports]` section copied into the project, and Conan 2 has no `[imports]`. Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
+* License expressions that contain parentheses, or both `AND` and `OR`, are evaluated correctly. Before, `license_finder` split the text at each operator and ignored the grouping: it approved `(MIT OR Apache-2.0) AND GPL-3.0-only` when only MIT was permitted, and it did not approve `MPL-2.0 AND (Apache-2.0 OR MIT)` when all three were permitted. A malformed expression, such as `MIT OR (ISC`, is now one unrecognized license. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 
 ### Dependencies
 

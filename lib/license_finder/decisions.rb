@@ -44,9 +44,9 @@ module LicenseFinder
       if @permitted.include?(lic)
         true
       elsif lic.is_a?(OrLicense)
-        lic.sub_licenses.any? { |sub_lic| @permitted.include?(sub_lic) }
+        lic.sub_licenses.any? { |sub_lic| permitted?(sub_lic) }
       elsif lic.is_a?(AndLicense)
-        lic.sub_licenses.all? { |sub_lic| @permitted.include?(sub_lic) }
+        lic.sub_licenses.all? { |sub_lic| permitted?(sub_lic) }
       else
         false
       end

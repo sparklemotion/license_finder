@@ -9,6 +9,7 @@ require 'license_finder/license/any_matcher'
 require 'license_finder/license/none_matcher'
 
 require 'license_finder/license/definitions'
+require 'license_finder/license/expression_parser'
 
 module LicenseFinder
   class License
@@ -19,17 +20,11 @@ module LicenseFinder
 
       def find_by_name(name)
         name ||= 'unknown'
-        license = all.detect { |l| l.matches_name? l.stripped_name(name) }
+        find_known_by_name(name) || ExpressionParser.parse(name) || Definitions.build_unrecognized(name)
+      end
 
-        if license
-          license
-        elsif name.include?(OrLicense.operator)
-          OrLicense.new(name)
-        elsif name.include?(AndLicense.operator)
-          AndLicense.new(name)
-        else
-          Definitions.build_unrecognized(name)
-        end
+      def find_known_by_name(name)
+        all.detect { |l| l.matches_name? l.stripped_name(name) }
       end
 
       def find_by_text(text)
@@ -90,34 +85,18 @@ module LicenseFinder
   end
 
   class AndLicense < License
-    def self.operator
-      ' AND '
-    end
-
-    def initialize(name, operator = AndLicense.operator)
+    def initialize(name, sub_licenses)
       @short_name = name
       @pretty_name = name
       @url = nil
       @spdx_id = nil
       @matcher = NoneMatcher.new
-      # removes heading and trailing parentesis and splits
-      name = name[1..-2] if name.start_with?('(')
-      names = name.split(operator)
-      @sub_licenses = names.map do |sub_name|
-        License.find_by_name(sub_name)
-      end
+      @sub_licenses = sub_licenses
     end
 
     attr_reader :sub_licenses
   end
 
   class OrLicense < AndLicense
-    def self.operator
-      ' OR '
-    end
-
-    def initialize(name)
-      super(name, OrLicense.operator)
-    end
   end
 end

@@ -265,6 +265,21 @@ module LicenseFinder
     end
 
     describe '#eql?' do
+      it 'should ignore the -only suffix of a GNU license' do
+        expect(License.find_by_name('GPL-2.0')).to be_the_same_license_as License.find_by_name('GPL-2.0-only')
+        expect(License.find_by_name('LGPL-2.0')).to be_the_same_license_as License.find_by_name('lgpl-2.0-only')
+      end
+
+      it 'should not ignore the -only suffix of another license' do
+        expect(License.find_by_name('Example-1.0')).not_to be_the_same_license_as License.find_by_name('Example-1.0-only')
+        expect(License.find_by_name('LicenseRef-Foo-1.0')).not_to be_the_same_license_as License.find_by_name('LicenseRef-Foo-1.0-only')
+      end
+
+      it 'should not ignore the version' do
+        expect(License.find_by_name('GPL-2.0-only')).not_to be_the_same_license_as License.find_by_name('GPL-3.0-only')
+        expect(License.find_by_name('LPL-1.02')).not_to be_the_same_license_as License.find_by_name('LPL-1.2')
+      end
+
       it 'should ignore case' do
         expect(make_license(short_name: 'Foo')).to be_the_same_license_as make_license(short_name: 'foo')
       end

@@ -345,6 +345,9 @@ module LicenseFinder
       it_permits 'MIT AND ISC OR GPL-3.0-only', ['MIT AND ISC']
       it_permits '(MIT OR ISC) AND Ruby', ['MIT OR ISC', 'Ruby']
       it_permits 'BSL-1.0', %w[bsl-1.0]
+      it_permits 'GPL-2.0', %w[GPL-2.0-only]
+      it_permits 'GPL-2.0-only', %w[GPL-2.0]
+      it_permits 'GPL-2.0-only WITH Example-exception', ['GPL-2.0 WITH Example-exception']
       it_permits 'ISC OR MIT', ['MIT OR ISC']
       it_permits '(MIT OR ISC) AND Ruby', ['(ISC OR MIT)', 'Ruby']
       it_permits 'Apache-2.0+', %w[Apache-2.0]
@@ -357,6 +360,13 @@ module LicenseFinder
       it_does_not_permit 'MIT OR ISC', %w[Ruby]
       it_does_not_permit 'MIT AND ISC', %w[MIT]
       it_does_not_permit 'MIT', ['MIT OR ISC']
+      it_does_not_permit 'GPL-2.0-only', %w[GPL-3.0-only]
+      it_does_not_permit 'Example-1.0-only', %w[Example-1.0]
+      it_does_not_permit 'GPL-custom-1.0-only', %w[GPL-custom-1.0]
+      it_does_not_permit 'GPL-2.0-custom-only', %w[GPL-2.0-custom]
+      it_does_not_permit 'GPL-2.0-only-custom', %w[GPL-2.0-custom]
+      it_does_not_permit 'GFDL-1.3-custom-only', %w[GFDL-1.3-custom]
+      it_does_not_permit 'Example-GPL-2.0-only', %w[Example-GPL-2.0]
       it_does_not_permit '(MIT OR Apache-2.0) AND GPL-3.0-only', %w[MIT]
       it_does_not_permit '(MIT OR Apache-2.0) AND GPL-3.0-only', %w[GPL-3.0-only]
       it_does_not_permit 'GPL-3.0-only AND (Apache-2.0 OR MIT OR ISC)', %w[MIT]
@@ -381,6 +391,7 @@ module LicenseFinder
         expect(restricted?('MIT OR ISC', 'MIT OR ISC')).to be true
         expect(restricted?('example-1.0', 'Example-1.0')).to be true
         expect(restricted?('ISC OR MIT', 'MIT OR ISC')).to be true
+        expect(restricted?('GPL-2.0', 'GPL-2.0-only')).to be true
       end
 
       it 'does not restrict an expression that contains the license' do

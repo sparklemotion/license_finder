@@ -9,6 +9,7 @@ require 'license_finder/license/any_matcher'
 require 'license_finder/license/none_matcher'
 
 require 'license_finder/license/definitions'
+require 'license_finder/license/version'
 require 'license_finder/license/expression_parser'
 
 module LicenseFinder
@@ -71,13 +72,18 @@ module LicenseFinder
       @hash ||= identity.hash
     end
 
+    # Returns nil if the license identifier does not contain a version.
+    def version
+      Version.parse(standard_id.empty? ? name : standard_id)
+    end
+
     def unrecognized_matcher?
       matcher.is_a?(NoneMatcher)
     end
 
     # The value that #eql? and #hash compare.
     def identity
-      name.downcase
+      version || name.downcase
     end
 
     private

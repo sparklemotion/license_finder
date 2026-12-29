@@ -347,6 +347,9 @@ module LicenseFinder
       it_permits 'BSL-1.0', %w[bsl-1.0]
       it_permits 'ISC OR MIT', ['MIT OR ISC']
       it_permits '(MIT OR ISC) AND Ruby', ['(ISC OR MIT)', 'Ruby']
+      it_permits 'Apache-2.0+', %w[Apache-2.0]
+      it_permits 'Apache-2.0+', %w[Apache-2.0+]
+      it_permits 'Apache-2.0+ AND Example-1.0', %w[Apache-2.0 Example-1.0]
 
       it_does_not_permit 'MIT', []
       it_does_not_permit 'MIT OR ISC', %w[Ruby]
@@ -358,6 +361,8 @@ module LicenseFinder
       it_does_not_permit 'MPL-2.0 AND (Apache-2.0 OR MIT)', %w[Apache-2.0 MIT]
       it_does_not_permit 'MIT AND ISC OR GPL-3.0-only', %w[MIT]
       it_does_not_permit 'MIT OR (GPL-3.0-only', %w[MIT]
+      it_does_not_permit 'Apache-2.0', %w[Apache-2.0+]
+      it_does_not_permit 'Apache-2.0+', %w[MIT]
     end
 
     describe '#restricted?' do
@@ -374,6 +379,7 @@ module LicenseFinder
 
       it 'does not restrict an expression that contains the license' do
         expect(restricted?('MIT AND ISC', 'MIT')).to be false
+        expect(restricted?('Apache-2.0+', 'Apache-2.0')).to be false
       end
     end
 

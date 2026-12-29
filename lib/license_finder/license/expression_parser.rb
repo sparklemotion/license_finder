@@ -4,11 +4,12 @@ require 'strscan'
 
 module LicenseFinder
   class License
-    # A recursive-descent parser for license expressions, in which AND binds more tightly than OR:
+    # A recursive-descent parser for SPDX license expressions, in which AND binds more tightly than OR:
     #
     #   or_expression  = and_expression *( "OR" and_expression )
     #   and_expression = operand *( "AND" operand )
-    #   operand        = "(" or_expression ")" / name
+    #   operand        = "(" or_expression ")" / license
+    #   license        = name / identifier "+"
     #
     # A name can be any text, not only an SPDX identifier, and can contain parentheses, as in "MIT License (MIT)".
     class ExpressionParser
@@ -17,6 +18,7 @@ module LicenseFinder
       AND = /(?<![^\s()])AND(?![^\s()])/
       OR = /(?<![^\s()])OR(?![^\s()])/
       NAME = /(?:\([^()]*\)|(?!#{AND}|#{OR})[^()])+/
+      OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)\+\z/i
 
       # The start of a group, but not of a name that starts with parentheses, as in "(Modified) BSD".
       GROUP = /\((?!(?:(?!#{AND}|#{OR})[^()])*\)\s*(?!#{AND}|#{OR})[^\s)])/
@@ -66,8 +68,17 @@ module LicenseFinder
           or_expression.tap { @scanner.skip(/\)\s*/) || raise(Malformed) }
         else
           name = @scanner.scan(NAME) || raise(Malformed)
-          License.find_known_by_name(name.strip) || Definitions.build_unrecognized(name.strip)
+          license_named(name.strip)
         end
+      end
+
+      def license_named(name)
+        License.find_known_by_name(name) || or_later(name) || Definitions.build_unrecognized(name)
+      end
+
+      def or_later(name)
+        identifier = name[OR_LATER, 1]
+        OrLaterLicense.new(name, [license_named(identifier)]) if identifier
       end
     end
   end

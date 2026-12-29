@@ -7,6 +7,7 @@ module LicenseFinder
     describe '.parse' do
       def structure(license)
         case license
+        when OrLaterLicense then [:or_later, *license.sub_licenses.map { |sub| structure(sub) }]
         when OrLicense then [:or, *license.sub_licenses.map { |sub| structure(sub) }]
         when AndLicense then [:and, *license.sub_licenses.map { |sub| structure(sub) }]
         else license.name
@@ -67,6 +68,16 @@ module LicenseFinder
         it_rejects 'MIT (ISC OR Ruby'
       end
 
+      context 'with the "+" suffix' do
+        it_parses 'Apache-2.0+', [:or_later, 'Apache 2.0']
+        it_parses 'Example-1.0+', [:or_later, 'Example-1.0']
+        it_parses 'MIT AND CDDL-1.0+', [:and, 'MIT', [:or_later, 'Common Development and Distribution License 1.0']]
+        it_parses '(Apache-2.0+ OR MIT) AND ISC', [:and, [:or, [:or_later, 'Apache 2.0'], 'MIT'], 'ISC']
+        it_parses 'Apache-2.0 +', 'Apache-2.0 +'
+        it_parses 'Apache-2.0++', 'Apache-2.0++'
+        it_parses 'LicenseRef-23+', 'LicenseRef-23+'
+      end
+
       context 'with license names' do
         it_parses 'LicenseRef-23 OR MIT', [:or, 'LicenseRef-23', 'MIT']
         it_parses 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2 AND MIT', [:and, 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'MIT']
@@ -88,6 +99,10 @@ module LicenseFinder
       it 'names a compound license that follows multibyte characters' do
         license = described_class.parse('Licença Pública OR MIT AND ISC')
         expect(license.sub_licenses.last.name).to eq 'MIT AND ISC'
+      end
+
+      it 'keeps the identifiers of the expression in the name' do
+        expect(described_class.parse('GPL-2.0-only+').name).to eq 'GPL-2.0-only+'
       end
 
       it 'does not change the expression' do

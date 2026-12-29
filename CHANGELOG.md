@@ -19,6 +19,7 @@
 * With `--use-spdx-id`, the HTML and Markdown reports list a package that has a license expression and another license. Before, they failed with `comparison of NilClass with String failed`. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * Permitted and restricted licenses match in any letter case. Before, only the licenses that `license_finder` defines did. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * A permitted or restricted `MIT OR ISC` matches `ISC OR MIT`, and `MIT AND ISC` matches `ISC AND MIT`. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
+* `license_finder` reads the `+` suffix in license expressions, so permitting `Apache-2.0` also permits `Apache-2.0+`. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 
 ### Dependencies
 

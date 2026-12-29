@@ -104,4 +104,9 @@ module LicenseFinder
 
   class OrLicense < AndLicense
   end
+
+  # A license identifier with a "+" suffix, such as Apache-2.0+. It offers a choice between
+  # the license, which is its one sub-license, and any later version.
+  class OrLaterLicense < OrLicense
+  end
 end

@@ -97,7 +97,8 @@ module LicenseFinder
     [
       mit,
       AndLicense.new('MIT AND ISC', [mit, isc]),
-      OrLicense.new('MIT OR ISC', [mit, isc])
+      OrLicense.new('MIT OR ISC', [mit, isc]),
+      OrLaterLicense.new('MIT+', [mit])
     ].permutation(2) do |license, other|
       it "finds that #{license.name} is not #{other.name}" do
         expect(license.eql?(other)).to be false
@@ -107,6 +108,25 @@ module LicenseFinder
     it 'hashes a deeply nested license in a short time' do
       license = (1..100).inject(mit) { |nested, _| AndLicense.new('nested', [OrLicense.new('nested', [nested, isc]), isc]) }
       expect(Timeout.timeout(5) { license.hash }).to be_an(Integer)
+    end
+  end
+
+  describe OrLaterLicense do
+    let(:apache) { License.find_by_name('Apache-2.0') }
+    subject { described_class.new('Apache-2.0+', [apache]) }
+
+    it_behaves_like 'a license without a definition'
+
+    it 'is the same license as one with the same sub-license' do
+      expect(subject).to be_the_same_license_as described_class.new('Apache License 2.0+', [apache])
+    end
+
+    it 'is not the same license as its sub-license' do
+      expect(subject).not_to be_the_same_license_as apache
+    end
+
+    it 'is not the same license as an OR license' do
+      expect(subject).not_to be_the_same_license_as OrLicense.new('Apache-2.0+', [apache])
     end
   end
 

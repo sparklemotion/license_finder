@@ -12,6 +12,10 @@ module LicenseFinder
       expect(subject).to be_unrecognized_matcher
       expect(subject).not_to be_matches_text('MIT OR ISC')
     end
+
+    it 'has an empty SPDX identifier' do
+      expect(subject.standard_id).to eq ''
+    end
   end
 
   describe AndLicense do

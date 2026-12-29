@@ -20,6 +20,12 @@ module LicenseFinder
         expect(title).to have_text 'project name'
       end
 
+      it 'should show an empty SPDX identifier for a compound license' do
+        dep = Package.new('gem_c', '1.0', spec_licenses: ['MIT OR ISC', 'Ruby'])
+        report = HtmlReport.new([dep], project_name: 'project', use_spdx_id: true).to_s
+        expect(report).to include('(, Ruby)')
+      end
+
       it 'should not show the paths section' do
         is_expected.not_to have_text 'Paths'
       end

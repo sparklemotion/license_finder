@@ -86,11 +86,7 @@ module LicenseFinder
 
   class AndLicense < License
     def initialize(name, sub_licenses)
-      @short_name = name
-      @pretty_name = name
-      @url = nil
-      @spdx_id = nil
-      @matcher = NoneMatcher.new
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
       @sub_licenses = sub_licenses
     end
 

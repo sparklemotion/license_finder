@@ -350,6 +350,8 @@ module LicenseFinder
       it_permits 'Apache-2.0+', %w[Apache-2.0]
       it_permits 'Apache-2.0+', %w[Apache-2.0+]
       it_permits 'Apache-2.0+ AND Example-1.0', %w[Apache-2.0 Example-1.0]
+      it_permits 'GPL-2.0-only WITH Example-exception', ['GPL-2.0-only WITH Example-exception']
+      it_permits 'MIT AND GPL-2.0-only WITH Example-exception', ['MIT', 'GPLv2 WITH Example-exception']
 
       it_does_not_permit 'MIT', []
       it_does_not_permit 'MIT OR ISC', %w[Ruby]
@@ -363,6 +365,10 @@ module LicenseFinder
       it_does_not_permit 'MIT OR (GPL-3.0-only', %w[MIT]
       it_does_not_permit 'Apache-2.0', %w[Apache-2.0+]
       it_does_not_permit 'Apache-2.0+', %w[MIT]
+      it_does_not_permit 'GPL-2.0-only WITH Example-exception', %w[GPL-2.0-only]
+      it_does_not_permit 'GPL-2.0-only WITH Example-exception', ['GPL-2.0-only WITH Other-exception']
+      it_does_not_permit 'GPL-2.0-only', ['GPL-2.0-only WITH Example-exception']
+      it_does_not_permit 'MIT OR ISC WITH', %w[MIT]
     end
 
     describe '#restricted?' do
@@ -380,6 +386,7 @@ module LicenseFinder
       it 'does not restrict an expression that contains the license' do
         expect(restricted?('MIT AND ISC', 'MIT')).to be false
         expect(restricted?('Apache-2.0+', 'Apache-2.0')).to be false
+        expect(restricted?('MIT WITH Example-exception', 'MIT')).to be false
       end
     end
 

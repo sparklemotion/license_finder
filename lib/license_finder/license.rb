@@ -109,4 +109,18 @@ module LicenseFinder
   # the license, which is its one sub-license, and any later version.
   class OrLaterLicense < OrLicense
   end
+
+  class LicenseWithException < License
+    def initialize(name, license, exception)
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
+      @license = license
+      @exception = exception
+    end
+
+    attr_reader :license, :exception
+
+    def identity
+      [self.class, license, exception.downcase]
+    end
+  end
 end

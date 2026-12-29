@@ -8,6 +8,7 @@ module LicenseFinder
       def structure(license)
         case license
         when OrLaterLicense then [:or_later, *license.sub_licenses.map { |sub| structure(sub) }]
+        when LicenseWithException then [:with, structure(license.license), license.exception]
         when OrLicense then [:or, *license.sub_licenses.map { |sub| structure(sub) }]
         when AndLicense then [:and, *license.sub_licenses.map { |sub| structure(sub) }]
         else license.name
@@ -78,6 +79,28 @@ module LicenseFinder
         it_parses 'LicenseRef-23+', 'LicenseRef-23+'
       end
 
+      context 'with WITH' do
+        it_parses 'GPL-2.0-only WITH Classpath-exception-2.0', [:with, 'GPLv2', 'Classpath-exception-2.0']
+        it_parses 'EPL-2.0+ WITH Example-exception', [:with, [:or_later, 'Eclipse 2.0'], 'Example-exception']
+        it_parses 'MIT AND ISC WITH Example-exception', [:and, 'MIT', [:with, 'ISC', 'Example-exception']]
+        it_parses '(ISC WITH Example-exception OR MIT) AND Ruby', [:and, [:or, [:with, 'ISC', 'Example-exception'], 'MIT'], 'ruby']
+        it_parses '(ISC WITH Example-exception)', [:with, 'ISC', 'Example-exception']
+        it_parses 'ISC with Example-exception', 'ISC with Example-exception'
+        it_parses 'WITH-1.0 AND HEREWITH', [:and, 'WITH-1.0', 'HEREWITH']
+        it_parses 'Foo WITHOUT Warranty', 'Foo WITHOUT Warranty'
+        it_parses 'Foo NOTWITH Warranty', 'Foo NOTWITH Warranty'
+
+        it_rejects 'ISC WITH'
+        it_rejects 'WITH Example-exception'
+        it_rejects 'MIT OR ISC WITH'
+        it_rejects 'MIT OR WITH Example-exception'
+        it_rejects 'MIT OR ISC WITH (Example-exception)'
+        it_rejects '(MIT) WITH Example-exception'
+        it_rejects '(ISC WITH Example-exception) License'
+        it_rejects '(MIT OR ISC) WITH Example-exception'
+        it_rejects 'MIT OR ISC WITH Example-exception WITH Other-exception'
+      end
+
       context 'with license names' do
         it_parses 'LicenseRef-23 OR MIT', [:or, 'LicenseRef-23', 'MIT']
         it_parses 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2 AND MIT', [:and, 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'MIT']
@@ -103,6 +126,7 @@ module LicenseFinder
 
       it 'keeps the identifiers of the expression in the name' do
         expect(described_class.parse('GPL-2.0-only+').name).to eq 'GPL-2.0-only+'
+        expect(described_class.parse('GPL-2.0-only WITH Example-exception').name).to eq 'GPL-2.0-only WITH Example-exception'
       end
 
       it 'does not change the expression' do

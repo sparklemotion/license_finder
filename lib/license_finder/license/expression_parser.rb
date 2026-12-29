@@ -8,7 +8,7 @@ module LicenseFinder
     #
     #   or_expression  = and_expression *( "OR" and_expression )
     #   and_expression = operand *( "AND" operand )
-    #   operand        = "(" or_expression ")" / license
+    #   operand        = "(" or_expression ")" / license [ "WITH" name ]
     #   license        = name / identifier "+"
     #
     # A name can be any text, not only an SPDX identifier, and can contain parentheses, as in "MIT License (MIT)".
@@ -17,11 +17,14 @@ module LicenseFinder
 
       AND = /(?<![^\s()])AND(?![^\s()])/
       OR = /(?<![^\s()])OR(?![^\s()])/
-      NAME = /(?:\([^()]*\)|(?!#{AND}|#{OR})[^()])+/
+      WITH = /(?<![^\s()])WITH(?![^\s()])/
+      OPERATOR = /#{AND}|#{OR}|#{WITH}/
+      NAME = /(?:\([^()]*\)|(?!#{OPERATOR})[^()])+/
+      EXCEPTION = /\s*+(?!\()#{NAME}/
       OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)\+\z/i
 
       # The start of a group, but not of a name that starts with parentheses, as in "(Modified) BSD".
-      GROUP = /\((?!(?:(?!#{AND}|#{OR})[^()])*\)\s*(?!#{AND}|#{OR})[^\s)])/
+      GROUP = /\((?!(?:(?!#{OPERATOR})[^()])*\)\s*(?!#{OPERATOR})[^\s)])/
 
       # Returns nil if the expression is malformed.
       def self.parse(expression)
@@ -67,9 +70,13 @@ module LicenseFinder
         if @scanner.skip(GROUP)
           or_expression.tap { @scanner.skip(/\)\s*/) || raise(Malformed) }
         else
-          name = @scanner.scan(NAME) || raise(Malformed)
-          license_named(name.strip)
+          name = scan(NAME)
+          @scanner.skip(WITH) ? with_exception(name, scan(EXCEPTION)) : license_named(name)
         end
+      end
+
+      def with_exception(name, exception)
+        LicenseWithException.new("#{name} WITH #{exception}", license_named(name), exception)
       end
 
       def license_named(name)
@@ -79,6 +86,10 @@ module LicenseFinder
       def or_later(name)
         identifier = name[OR_LATER, 1]
         OrLaterLicense.new(name, [license_named(identifier)]) if identifier
+      end
+
+      def scan(pattern)
+        @scanner.scan(pattern)&.strip || raise(Malformed)
       end
     end
   end

@@ -98,7 +98,8 @@ module LicenseFinder
       mit,
       AndLicense.new('MIT AND ISC', [mit, isc]),
       OrLicense.new('MIT OR ISC', [mit, isc]),
-      OrLaterLicense.new('MIT+', [mit])
+      OrLaterLicense.new('MIT+', [mit]),
+      LicenseWithException.new('MIT WITH Example-exception', mit, 'Example-exception')
     ].permutation(2) do |license, other|
       it "finds that #{license.name} is not #{other.name}" do
         expect(license.eql?(other)).to be false
@@ -127,6 +128,29 @@ module LicenseFinder
 
     it 'is not the same license as an OR license' do
       expect(subject).not_to be_the_same_license_as OrLicense.new('Apache-2.0+', [apache])
+    end
+  end
+
+  describe LicenseWithException do
+    let(:gpl) { License.find_by_name('GPL-2.0-only') }
+    subject { described_class.new('GPL-2.0-only WITH Example-exception', gpl, 'Example-exception') }
+
+    it_behaves_like 'a license without a definition'
+
+    it 'has a name, a license and an exception' do
+      expect(subject.name).to eq 'GPL-2.0-only WITH Example-exception'
+      expect(subject.license).to be gpl
+      expect(subject.exception).to eq 'Example-exception'
+    end
+
+    it 'is the same license for another name of the license and any case of the exception' do
+      expect(subject).to be_the_same_license_as described_class.new('GPLv2 WITH example-EXCEPTION', gpl, 'example-EXCEPTION')
+    end
+
+    it 'is not the same license without the exception, or with another license or exception' do
+      expect(subject).not_to be_the_same_license_as gpl
+      expect(subject).not_to be_the_same_license_as described_class.new(subject.name, gpl, 'Other-exception')
+      expect(subject).not_to be_the_same_license_as described_class.new(subject.name, License.find_by_name('MIT'), 'Example-exception')
     end
   end
 

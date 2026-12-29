@@ -35,6 +35,19 @@ module LicenseFinder
       expect(subject.sub_licenses).to eq [mit, isc]
     end
 
+    it 'is the same license in any order' do
+      expect(subject).to be_the_same_license_as described_class.new('ISC AND MIT', [isc, mit])
+    end
+
+    it 'is not the same license as one with other sub-licenses' do
+      expect(subject).not_to be_the_same_license_as described_class.new('MIT AND ISC', [mit])
+      expect(subject).not_to be_the_same_license_as mit
+    end
+
+    it 'is not the same license as a choice between its sub-licenses' do
+      expect(subject).not_to be_the_same_license_as OrLicense.new('MIT AND ISC', [mit, isc])
+    end
+
     describe '.find_by_name' do
       it 'should create a compound AND license' do
         license = License.find_by_name('(MIT AND CC0-1.0)')
@@ -57,6 +70,17 @@ module LicenseFinder
       expect(subject.sub_licenses).to eq [mit, isc]
     end
 
+    it 'is the same license in any order' do
+      expect(subject).to be_the_same_license_as described_class.new('ISC OR MIT', [isc, mit])
+    end
+
+    it 'is the same license when a nested license is in another order' do
+      ruby = License.find_by_name('Ruby')
+      one = AndLicense.new('(MIT OR ISC) AND Ruby', [subject, ruby])
+      other = AndLicense.new('Ruby AND (ISC OR MIT)', [ruby, described_class.new('ISC OR MIT', [isc, mit])])
+      expect(one).to be_the_same_license_as other
+    end
+
     describe '.find_by_name' do
       it 'should create a compound OR license' do
         license = License.find_by_name('MIT OR CC0-1.0')
@@ -64,6 +88,25 @@ module LicenseFinder
         expect(license).to be_an_instance_of(OrLicense)
         expect(license.sub_licenses.map(&:name)).to eq ['MIT', 'CC0 1.0 Universal']
       end
+    end
+  end
+
+  describe 'comparing licenses of different classes' do
+    mit = License.find_by_name('MIT')
+    isc = License.find_by_name('ISC')
+    [
+      mit,
+      AndLicense.new('MIT AND ISC', [mit, isc]),
+      OrLicense.new('MIT OR ISC', [mit, isc])
+    ].permutation(2) do |license, other|
+      it "finds that #{license.name} is not #{other.name}" do
+        expect(license.eql?(other)).to be false
+      end
+    end
+
+    it 'hashes a deeply nested license in a short time' do
+      license = (1..100).inject(mit) { |nested, _| AndLicense.new('nested', [OrLicense.new('nested', [nested, isc]), isc]) }
+      expect(Timeout.timeout(5) { license.hash }).to be_an(Integer)
     end
   end
 

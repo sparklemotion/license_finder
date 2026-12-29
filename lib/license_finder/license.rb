@@ -68,7 +68,7 @@ module LicenseFinder
     end
 
     def hash
-      identity.hash
+      @hash ||= identity.hash
     end
 
     def unrecognized_matcher?
@@ -96,6 +96,10 @@ module LicenseFinder
     end
 
     attr_reader :sub_licenses
+
+    def identity
+      [self.class, sub_licenses.to_set]
+    end
   end
 
   class OrLicense < AndLicense

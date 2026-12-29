@@ -65,6 +65,7 @@ module LicenseFinder
         sub_licenses << yield while @scanner.skip(operator)
         return sub_licenses.first if sub_licenses.one?
 
+        sub_licenses = sub_licenses.flat_map { |license| license.instance_of?(license_class) ? license.sub_licenses : [license] }
         name = @expression.byteslice(start...@scanner.pos).strip
         License.find_known_by_name(name) || license_class.new(name, sub_licenses)
       end

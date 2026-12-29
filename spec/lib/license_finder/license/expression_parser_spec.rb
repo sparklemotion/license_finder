@@ -53,7 +53,9 @@ module LicenseFinder
         it_parses 'Ruby AND (MIT OR ISC)', [:and, 'ruby', [:or, 'MIT', 'ISC']]
         it_parses '(MIT OR ISC) AND (Ruby OR WTFPL)', [:and, [:or, 'MIT', 'ISC'], [:or, 'ruby', 'WTFPL']]
         it_parses 'WTFPL OR (Ruby AND (MIT OR ISC))', [:or, 'WTFPL', [:and, 'ruby', [:or, 'MIT', 'ISC']]]
-        it_parses 'MIT AND (ISC AND Ruby)', [:and, 'MIT', [:and, 'ISC', 'ruby']]
+        it_parses 'MIT AND (ISC AND Ruby)', [:and, 'MIT', 'ISC', 'ruby']
+        it_parses '((MIT OR ISC) OR Ruby) OR WTFPL', [:or, 'MIT', 'ISC', 'ruby', 'WTFPL']
+        it_parses '(MIT OR ISC AND (Ruby AND WTFPL)) OR EPL-2.0', [:or, 'MIT', [:and, 'ISC', 'ruby', 'WTFPL'], 'Eclipse 2.0']
         it_parses '((MIT OR ISC))', [:or, 'MIT', 'ISC']
         it_parses '(MIT)', 'MIT'
         it_parses '(MIT) OR (ISC)', [:or, 'MIT', 'ISC']

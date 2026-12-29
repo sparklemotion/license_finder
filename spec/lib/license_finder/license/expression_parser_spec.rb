@@ -67,6 +67,20 @@ module LicenseFinder
         it_rejects 'MIT OR (ISC'
         it_rejects '(MIT OR ISC) Ruby'
         it_rejects 'MIT (ISC OR Ruby'
+
+        it 'parses 100 nested groups' do
+          expect(structure(described_class.parse("#{'(' * 100}MIT#{')' * 100}"))).to eq 'MIT'
+        end
+
+        it 'parses more than 100 groups that are not nested' do
+          expect(described_class.parse((['(MIT)'] * 101).join(' OR ')).sub_licenses.size).to eq 101
+        end
+
+        it 'returns nil for more than 100 nested groups' do
+          expect(described_class.parse("#{'(' * 101}MIT#{')' * 101}")).to be_nil
+          expect(described_class.parse("#{'(MIT AND (ISC OR ' * 10_000}Ruby#{'))' * 10_000}")).to be_nil
+          expect(described_class.parse('(' * 10_000)).to be_nil
+        end
       end
 
       context 'with the "+" or "-or-later" suffix' do

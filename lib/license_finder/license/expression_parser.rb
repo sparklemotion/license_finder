@@ -14,6 +14,7 @@ module LicenseFinder
     # A name can be any text, not only an SPDX identifier, and can contain parentheses, as in "MIT License (MIT)".
     class ExpressionParser
       Malformed = Class.new(StandardError)
+      MAX_DEPTH = 100
 
       AND = /(?<![^\s()])AND(?![^\s()])/
       OR = /(?<![^\s()])OR(?![^\s()])/
@@ -36,6 +37,7 @@ module LicenseFinder
       def initialize(expression)
         @expression = expression
         @scanner = StringScanner.new(expression)
+        @depth = 0
       end
 
       def parse
@@ -70,11 +72,21 @@ module LicenseFinder
       def operand
         @scanner.skip(/\s+/)
         if @scanner.skip(GROUP)
-          or_expression.tap { @scanner.skip(/\)\s*/) || raise(Malformed) }
+          group
         else
           name = scan(NAME)
           @scanner.skip(WITH) ? with_exception(name, scan(EXCEPTION)) : license_named(name)
         end
+      end
+
+      def group
+        @depth += 1
+        raise Malformed if @depth > MAX_DEPTH
+
+        license = or_expression
+        @scanner.skip(/\)\s*/) || raise(Malformed)
+        @depth -= 1
+        license
       end
 
       def with_exception(name, exception)

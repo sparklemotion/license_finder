@@ -41,7 +41,7 @@ module LicenseFinder
     end
 
     def permitted?(lic)
-      if @permitted.include?(lic)
+      if @permitted.any? { |permitted| lic.permitted_by?(permitted) }
         true
       elsif lic.is_a?(OrLicense)
         lic.sub_licenses.any? { |sub_lic| permitted?(sub_lic) }

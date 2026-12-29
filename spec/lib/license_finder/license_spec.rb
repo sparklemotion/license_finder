@@ -98,7 +98,7 @@ module LicenseFinder
       mit,
       AndLicense.new('MIT AND ISC', [mit, isc]),
       OrLicense.new('MIT OR ISC', [mit, isc]),
-      OrLaterLicense.new('MIT+', [mit]),
+      OrLaterLicense.new('MIT+', mit),
       LicenseWithException.new('MIT WITH Example-exception', mit, 'Example-exception')
     ].permutation(2) do |license, other|
       it "finds that #{license.name} is not #{other.name}" do
@@ -114,20 +114,22 @@ module LicenseFinder
 
   describe OrLaterLicense do
     let(:apache) { License.find_by_name('Apache-2.0') }
-    subject { described_class.new('Apache-2.0+', [apache]) }
+    subject { described_class.new('Apache-2.0+', apache) }
 
     it_behaves_like 'a license without a definition'
 
-    it 'is the same license as one with the same sub-license' do
-      expect(subject).to be_the_same_license_as described_class.new('Apache License 2.0+', [apache])
+    it 'has a name and a license' do
+      expect(subject.name).to eq 'Apache-2.0+'
+      expect(subject.license).to be apache
     end
 
-    it 'is not the same license as its sub-license' do
+    it 'is the same license as one with the same license' do
+      expect(subject).to be_the_same_license_as described_class.new('Apache License 2.0+', apache)
+    end
+
+    it 'is not the same license as its license, or as one with another version' do
       expect(subject).not_to be_the_same_license_as apache
-    end
-
-    it 'is not the same license as an OR license' do
-      expect(subject).not_to be_the_same_license_as OrLicense.new('Apache-2.0+', [apache])
+      expect(subject).not_to be_the_same_license_as described_class.new('Apache-2.0+', License.find_by_name('Apache-1.1'))
     end
   end
 

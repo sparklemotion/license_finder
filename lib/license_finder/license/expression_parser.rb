@@ -21,7 +21,7 @@ module LicenseFinder
       OPERATOR = /#{AND}|#{OR}|#{WITH}/
       NAME = /(?:\([^()]*\)|(?!#{OPERATOR})[^()])+/
       EXCEPTION = /\s*+(?!\()#{NAME}/
-      OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)\+\z/i
+      OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)(?<!-only)\+\z/i
 
       # The start of a group, but not of a name that starts with parentheses, as in "(Modified) BSD".
       GROUP = /\((?!(?:(?!#{OPERATOR})[^()])*\)\s*(?!#{OPERATOR})[^\s)])/
@@ -80,12 +80,12 @@ module LicenseFinder
       end
 
       def license_named(name)
-        License.find_known_by_name(name) || or_later(name) || Definitions.build_unrecognized(name)
+        identifier = name[OR_LATER, 1]
+        identifier ? OrLaterLicense.new(name, known_or_unrecognized(identifier)) : known_or_unrecognized(name)
       end
 
-      def or_later(name)
-        identifier = name[OR_LATER, 1]
-        OrLaterLicense.new(name, [license_named(identifier)]) if identifier
+      def known_or_unrecognized(name)
+        License.find_known_by_name(name) || Definitions.build_unrecognized(name)
       end
 
       def scan(pattern)

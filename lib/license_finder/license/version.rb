@@ -29,12 +29,22 @@ module LicenseFinder
         @number = number
       end
 
+      def at_least?(other)
+        family == other.family && (sort_key <=> other.sort_key) >= 0
+      end
+
       def eql?(other)
         other.is_a?(Version) && family == other.family && number == other.number
       end
 
       def hash
         [family, number].hash
+      end
+
+      protected
+
+      def sort_key
+        [number.scan(/\d+/).map(&:to_i), number[/[a-z]\z/].to_s]
       end
     end
   end

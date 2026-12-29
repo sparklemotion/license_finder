@@ -33,5 +33,25 @@ module LicenseFinder
         end
       end
     end
+
+    describe '#at_least?' do
+      def at_least?(identifier, other)
+        described_class.parse(identifier).at_least?(described_class.parse(other))
+      end
+
+      it 'compares each number of the version' do
+        versions = %w[X-1.0 X-1.0.1 X-1.02 X-1.3 X-1.3a X-1.3c X-1.10 X-2.0 X-10.0]
+        versions.combination(2) do |earlier, later|
+          expect(at_least?(later, earlier)).to be(true), "#{later} is at least #{earlier}"
+          expect(at_least?(earlier, later)).to be(false), "#{earlier} is not at least #{later}"
+        end
+        versions.each { |version| expect(at_least?(version, version)).to be true }
+      end
+
+      it 'is false for another license' do
+        expect(at_least?('LGPL-3.0-only', 'GPL-2.0-only')).to be false
+        expect(at_least?('Artistic-2.0', 'Artistic-1.0-Perl')).to be false
+      end
+    end
   end
 end

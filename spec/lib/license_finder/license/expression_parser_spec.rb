@@ -7,7 +7,7 @@ module LicenseFinder
     describe '.parse' do
       def structure(license)
         case license
-        when OrLaterLicense then [:or_later, *license.sub_licenses.map { |sub| structure(sub) }]
+        when OrLaterLicense then [:or_later, structure(license.license)]
         when LicenseWithException then [:with, structure(license.license), license.exception]
         when OrLicense then [:or, *license.sub_licenses.map { |sub| structure(sub) }]
         when AndLicense then [:and, *license.sub_licenses.map { |sub| structure(sub) }]
@@ -77,6 +77,8 @@ module LicenseFinder
         it_parses 'Apache-2.0 +', 'Apache-2.0 +'
         it_parses 'Apache-2.0++', 'Apache-2.0++'
         it_parses 'LicenseRef-23+', 'LicenseRef-23+'
+        it_parses 'GPLv2+', [:or_later, 'GPLv2']
+        it_parses 'GPL-2.0-only+', 'GPL-2.0-only+'
       end
 
       context 'with WITH' do
@@ -99,6 +101,15 @@ module LicenseFinder
         it_rejects '(ISC WITH Example-exception) License'
         it_rejects '(MIT OR ISC) WITH Example-exception'
         it_rejects 'MIT OR ISC WITH Example-exception WITH Other-exception'
+      end
+
+      context 'with the examples in the SPDX specification' do
+        it_parses 'CDDL-1.0+', [:or_later, 'Common Development and Distribution License 1.0']
+        it_parses 'LicenseRef-MIT-Style-1', 'LicenseRef-MIT-Style-1'
+        it_parses 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2'
+        it_parses 'LGPL-2.1-only OR MIT OR BSD-3-Clause', [:or, 'GNU Lesser General Public License version 2.1', 'MIT', 'New BSD']
+        it_parses 'LGPL-2.1-only AND MIT AND BSD-2-Clause', [:and, 'GNU Lesser General Public License version 2.1', 'MIT', 'Simplified BSD']
+        it_parses 'LGPL-2.1-only OR BSD-3-Clause AND MIT', [:or, 'GNU Lesser General Public License version 2.1', [:and, 'New BSD', 'MIT']]
       end
 
       context 'with license names' do
@@ -125,7 +136,7 @@ module LicenseFinder
       end
 
       it 'keeps the identifiers of the expression in the name' do
-        expect(described_class.parse('GPL-2.0-only+').name).to eq 'GPL-2.0-only+'
+        expect(described_class.parse('Apache-2.0+').name).to eq 'Apache-2.0+'
         expect(described_class.parse('GPL-2.0-only WITH Example-exception').name).to eq 'GPL-2.0-only WITH Example-exception'
       end
 

@@ -72,6 +72,11 @@ module LicenseFinder
       @hash ||= identity.hash
     end
 
+    # Whether a package with this license is permitted when `other` is a permitted license.
+    def permitted_by?(other)
+      eql?(other)
+    end
+
     # Returns nil if the license identifier does not contain a version.
     def version
       Version.parse(standard_id.empty? ? name : standard_id)
@@ -111,9 +116,29 @@ module LicenseFinder
   class OrLicense < AndLicense
   end
 
-  # A license identifier with a "+" suffix, such as Apache-2.0+. It offers a choice between
-  # the license, which is its one sub-license, and any later version.
-  class OrLaterLicense < OrLicense
+  # A license identifier with a "+" suffix, such as Apache-2.0+.
+  # It offers a choice between the license and any later version.
+  class OrLaterLicense < License
+    def initialize(name, license)
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
+      @license = license
+    end
+
+    attr_reader :license
+
+    # This license offers every version that a permitted OrLaterLicense offers, if that one starts at the same
+    # or a later version.
+    def permitted_by?(other)
+      other = other.license if other.is_a?(OrLaterLicense)
+      return true if license.eql?(other)
+      return false unless license.version && other.version
+
+      other.version.at_least?(license.version)
+    end
+
+    def identity
+      [self.class, license]
+    end
   end
 
   class LicenseWithException < License
@@ -124,6 +149,10 @@ module LicenseFinder
     end
 
     attr_reader :license, :exception
+
+    def permitted_by?(other)
+      other.is_a?(LicenseWithException) && exception.downcase == other.exception.downcase && license.permitted_by?(other.license)
+    end
 
     def identity
       [self.class, license, exception.downcase]

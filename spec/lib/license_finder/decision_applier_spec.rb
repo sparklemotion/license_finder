@@ -310,39 +310,17 @@ module LicenseFinder
       end
     end
     describe 'nested compound licenses' do
-      def package_with(expression, permitted:)
-        decisions = Decisions.new
-        permitted.each { |license| decisions.permit(license) }
-        Package.new('dep', nil, spec_licenses: [expression]).tap do |dep|
-          described_class.new(decisions: decisions, packages: [dep])
-        end
+      it 'approves a package whose expression is permitted' do
+        dep = Package.new('dep', nil, spec_licenses: ['MPL-2.0 AND (Apache-2.0 OR MIT)'])
+        described_class.new(decisions: Decisions.new.permit('MPL-2.0').permit('MIT'), packages: [dep])
+        expect(dep).to be_approved
+        expect(dep).to be_permitted
       end
 
-      [
-        ['(MIT OR Apache-2.0) AND GPL-3.0-only', %w[MIT GPL-3.0-only]],
-        ['GPL-3.0-only AND (Apache-2.0 OR MIT OR ISC)', %w[GPL-3.0-only ISC]],
-        ['MPL-2.0 AND (Apache-2.0 OR MIT)', %w[MPL-2.0 Apache-2.0 MIT]],
-        ['MIT AND ISC OR GPL-3.0-only', %w[MIT ISC]],
-        ['MIT AND ISC OR GPL-3.0-only', %w[GPL-3.0-only]],
-        ['MIT AND ISC OR GPL-3.0-only', ['MIT AND ISC']],
-        ['(MIT OR ISC) AND Ruby', ['MIT OR ISC', 'Ruby']]
-      ].each do |expression, permitted|
-        it "approves #{expression} when #{permitted.join(', ')} is permitted" do
-          expect(package_with(expression, permitted: permitted)).to be_permitted
-        end
-      end
-
-      [
-        ['(MIT OR Apache-2.0) AND GPL-3.0-only', %w[MIT]],
-        ['(MIT OR Apache-2.0) AND GPL-3.0-only', %w[GPL-3.0-only]],
-        ['GPL-3.0-only AND (Apache-2.0 OR MIT OR ISC)', %w[MIT]],
-        ['MPL-2.0 AND (Apache-2.0 OR MIT)', %w[Apache-2.0 MIT]],
-        ['MIT AND ISC OR GPL-3.0-only', %w[MIT]],
-        ['MIT OR (GPL-3.0-only', %w[MIT]]
-      ].each do |expression, permitted|
-        it "does not approve #{expression} when #{permitted.join(', ')} is permitted" do
-          expect(package_with(expression, permitted: permitted)).not_to be_approved
-        end
+      it 'does not approve a package whose expression is not permitted' do
+        dep = Package.new('dep', nil, spec_licenses: ['(MIT OR Apache-2.0) AND GPL-3.0-only'])
+        described_class.new(decisions: Decisions.new.permit('MIT'), packages: [dep])
+        expect(dep).not_to be_approved
       end
     end
   end

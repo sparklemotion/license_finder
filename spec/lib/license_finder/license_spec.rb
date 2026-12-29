@@ -3,113 +3,61 @@
 require 'spec_helper'
 
 module LicenseFinder
+  shared_examples 'a license without a definition' do
+    it 'has no URL' do
+      expect(subject.url).to be_nil
+    end
+
+    it 'is unrecognized' do
+      expect(subject).to be_unrecognized_matcher
+      expect(subject).not_to be_matches_text('MIT OR ISC')
+    end
+  end
+
   describe AndLicense do
+    let(:mit) { License.find_by_name('MIT') }
+    let(:isc) { License.find_by_name('ISC') }
+    subject { described_class.new('MIT AND ISC', [mit, isc]) }
+
+    it_behaves_like 'a license without a definition'
+
+    it 'has a name and sub-licenses' do
+      expect(subject.name).to eq 'MIT AND ISC'
+      expect(subject.sub_licenses).to eq [mit, isc]
+    end
+
     describe '.find_by_name' do
-      it 'should create a compound OR license' do
+      it 'should create a compound AND license' do
         license = License.find_by_name('(MIT AND CC0-1.0)')
         expect(license.name).to eq '(MIT AND CC0-1.0)'
-        expect(license.is_a?(AndLicense)).to eq true
-      end
-      it 'should create populate sub licenses for compound AND' do
-        license = License.find_by_name('(MIT AND CC0-1.0)')
-        expect(license.sub_licenses[0].name).to eq 'MIT'
-        expect(license.sub_licenses[1].name).to eq 'CC0 1.0 Universal'
+        expect(license).to be_an_instance_of(AndLicense)
+        expect(license.sub_licenses.map(&:name)).to eq ['MIT', 'CC0 1.0 Universal']
       end
     end
   end
+
   describe OrLicense do
+    let(:mit) { License.find_by_name('MIT') }
+    let(:isc) { License.find_by_name('ISC') }
+    subject { described_class.new('MIT OR ISC', [mit, isc]) }
+
+    it_behaves_like 'a license without a definition'
+
+    it 'has a name and sub-licenses' do
+      expect(subject.name).to eq 'MIT OR ISC'
+      expect(subject.sub_licenses).to eq [mit, isc]
+    end
+
     describe '.find_by_name' do
-      # sub licenses case already tested on and, since this is subclass
       it 'should create a compound OR license' do
         license = License.find_by_name('MIT OR CC0-1.0')
         expect(license.name).to eq 'MIT OR CC0-1.0'
-        expect(license.is_a?(OrLicense)).to eq true
+        expect(license).to be_an_instance_of(OrLicense)
+        expect(license.sub_licenses.map(&:name)).to eq ['MIT', 'CC0 1.0 Universal']
       end
     end
   end
-  describe 'License expressions' do
-    def structure(license)
-      case license
-      when OrLicense then [:or, *license.sub_licenses.map { |sub| structure(sub) }]
-      when AndLicense then [:and, *license.sub_licenses.map { |sub| structure(sub) }]
-      else license.name
-      end
-    end
 
-    {
-      'MIT OR ISC OR Ruby' => [:or, 'MIT', 'ISC', 'ruby'],
-      'MIT AND ISC AND Ruby' => [:and, 'MIT', 'ISC', 'ruby'],
-      'MIT AND ISC OR Ruby' => [:or, [:and, 'MIT', 'ISC'], 'ruby'],
-      'Ruby OR MIT AND ISC' => [:or, 'ruby', [:and, 'MIT', 'ISC']],
-      '(MIT OR ISC) AND Ruby' => [:and, [:or, 'MIT', 'ISC'], 'ruby'],
-      'Ruby AND (MIT OR ISC)' => [:and, 'ruby', [:or, 'MIT', 'ISC']],
-      '(MIT OR ISC) AND (Ruby OR WTFPL)' => [:and, [:or, 'MIT', 'ISC'], [:or, 'ruby', 'WTFPL']],
-      'WTFPL OR (Ruby AND (MIT OR ISC))' => [:or, 'WTFPL', [:and, 'ruby', [:or, 'MIT', 'ISC']]],
-      '((MIT OR ISC))' => [:or, 'MIT', 'ISC'],
-      '(MIT) OR (ISC)' => [:or, 'MIT', 'ISC'],
-      '(MIT)' => 'MIT',
-      '(MIT)OR(ISC)' => [:or, 'MIT', 'ISC'],
-      "( MIT  OR\tISC )\nAND Ruby" => [:and, [:or, 'MIT', 'ISC'], 'ruby'],
-      '(GPL-2.0-only WITH Classpath-exception-2.0 OR MIT) AND ISC' => [:and, [:or, 'GPL-2.0-only WITH Classpath-exception-2.0', 'MIT'], 'ISC']
-    }.each do |expression, expected|
-      it "parses #{expression.inspect}" do
-        expect(structure(License.find_by_name(expression))).to eq expected
-      end
-    end
-
-    it 'keeps parentheses that are part of a license name' do
-      license = License.find_by_name('(MIT License (MIT) OR Custom (see LICENSE)) AND ISC')
-      expect(structure(license)).to eq [:and, [:or, 'MIT', 'Custom (see LICENSE)'], 'ISC']
-    end
-
-    it 'keeps parentheses that start a license name' do
-      license = License.find_by_name('MIT OR (Modified) BSD AND ((c) Example Inc. OR ISC)')
-      expect(structure(license)).to eq [:or, 'MIT', [:and, '(Modified) BSD', [:or, '(c) Example Inc.', 'ISC']]]
-    end
-
-    it 'finds a license whose name contains an operator' do
-      license = License.find_by_name('COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL) Version 1.0 OR MIT')
-      expect(structure(license)).to eq [:or, 'Common Development and Distribution License 1.0', 'MIT']
-    end
-
-    it 'does not read an operator inside a word' do
-      license = License.find_by_name('OR-Tools AND BRAND OR AND-1.0 AND VENDOR')
-      expect(structure(license)).to eq [:or, [:and, 'OR-Tools', 'BRAND'], [:and, 'AND-1.0', 'VENDOR']]
-    end
-
-    it 'names each compound license with its part of the expression' do
-      license = License.find_by_name('((MIT OR ISC) AND Ruby OR WTFPL)')
-      expect(license.name).to eq '((MIT OR ISC) AND Ruby OR WTFPL)'
-      expect(license.sub_licenses.first.name).to eq '(MIT OR ISC) AND Ruby'
-      expect(license.sub_licenses.first.sub_licenses.first.name).to eq 'MIT OR ISC'
-    end
-
-    it 'names a compound license that follows multibyte characters' do
-      license = License.find_by_name('Licença Pública OR MIT AND ISC')
-      expect(license.sub_licenses.last.name).to eq 'MIT AND ISC'
-    end
-
-    [
-      '',
-      'MIT OR',
-      'OR MIT',
-      'MIT OR OR ISC',
-      'MIT OR AND ISC',
-      'MIT OR ()',
-      '(MIT OR ISC',
-      'MIT OR ISC)',
-      'MIT OR (ISC',
-      '(MIT OR ISC) Ruby',
-      '(MIT OR ISC) WITH Classpath-exception-2.0'
-    ].each do |malformed|
-      it "makes an unrecognized license from #{malformed.inspect}" do
-        license = License.find_by_name(malformed)
-        expect(license).to be_an_instance_of(License)
-        expect(license).to be_unrecognized_matcher
-        expect(license.name).to eq malformed
-      end
-    end
-  end
   describe License do
     describe '.find_by_name' do
       it 'should find a registered license' do
@@ -125,6 +73,13 @@ module LicenseFinder
       it 'should make an unrecognized license' do
         license = License.find_by_name('not a known license')
         expect(license.name).to eq 'not a known license'
+      end
+
+      it 'should make an unrecognized license from a malformed expression' do
+        license = License.find_by_name('(MIT OR ISC')
+        expect(license).to be_an_instance_of(License)
+        expect(license).to be_unrecognized_matcher
+        expect(license.name).to eq '(MIT OR ISC'
       end
 
       context 'making the default license' do

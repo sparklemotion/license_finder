@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+module LicenseFinder
+  describe License::ExpressionParser do
+    describe '.parse' do
+      def structure(license)
+        case license
+        when OrLicense then [:or, *license.sub_licenses.map { |sub| structure(sub) }]
+        when AndLicense then [:and, *license.sub_licenses.map { |sub| structure(sub) }]
+        else license.name
+        end
+      end
+
+      def self.it_parses(expression, expected)
+        it "parses #{expression.inspect}" do
+          expect(structure(described_class.parse(expression))).to eq expected
+        end
+      end
+
+      def self.it_rejects(expression)
+        it "returns nil for #{expression.inspect}" do
+          expect(described_class.parse(expression)).to be_nil
+        end
+      end
+
+      context 'with AND and OR' do
+        it_parses 'MIT', 'MIT'
+        it_parses 'MIT OR ISC', [:or, 'MIT', 'ISC']
+        it_parses 'MIT AND ISC', [:and, 'MIT', 'ISC']
+        it_parses 'MIT OR ISC OR Ruby', [:or, 'MIT', 'ISC', 'ruby']
+        it_parses 'MIT AND ISC AND Ruby', [:and, 'MIT', 'ISC', 'ruby']
+        it_parses 'MIT AND ISC OR Ruby', [:or, [:and, 'MIT', 'ISC'], 'ruby']
+        it_parses 'Ruby OR MIT AND ISC', [:or, 'ruby', [:and, 'MIT', 'ISC']]
+        it_parses 'MIT or ISC', 'MIT or ISC'
+        it_parses 'OR-Tools AND BRAND OR AND-1.0 AND VENDOR', [:or, [:and, 'OR-Tools', 'BRAND'], [:and, 'AND-1.0', 'VENDOR']]
+        it_parses "MIT\tOR\nISC", [:or, 'MIT', 'ISC']
+
+        it_rejects ''
+        it_rejects ' '
+        it_rejects 'OR'
+        it_rejects 'MIT OR'
+        it_rejects 'OR MIT'
+        it_rejects 'MIT OR OR ISC'
+        it_rejects 'MIT OR AND ISC'
+      end
+
+      context 'with parentheses' do
+        it_parses '(MIT OR ISC) AND Ruby', [:and, [:or, 'MIT', 'ISC'], 'ruby']
+        it_parses 'Ruby AND (MIT OR ISC)', [:and, 'ruby', [:or, 'MIT', 'ISC']]
+        it_parses '(MIT OR ISC) AND (Ruby OR WTFPL)', [:and, [:or, 'MIT', 'ISC'], [:or, 'ruby', 'WTFPL']]
+        it_parses 'WTFPL OR (Ruby AND (MIT OR ISC))', [:or, 'WTFPL', [:and, 'ruby', [:or, 'MIT', 'ISC']]]
+        it_parses 'MIT AND (ISC AND Ruby)', [:and, 'MIT', [:and, 'ISC', 'ruby']]
+        it_parses '((MIT OR ISC))', [:or, 'MIT', 'ISC']
+        it_parses '(MIT)', 'MIT'
+        it_parses '(MIT) OR (ISC)', [:or, 'MIT', 'ISC']
+        it_parses '(MIT)OR(ISC)', [:or, 'MIT', 'ISC']
+        it_parses ' ( MIT  OR ISC )  AND Ruby ', [:and, [:or, 'MIT', 'ISC'], 'ruby']
+
+        it_rejects '()'
+        it_rejects 'MIT OR ()'
+        it_rejects '(MIT OR ISC'
+        it_rejects 'MIT OR ISC)'
+        it_rejects 'MIT OR (ISC'
+        it_rejects '(MIT OR ISC) Ruby'
+        it_rejects 'MIT (ISC OR Ruby'
+      end
+
+      context 'with license names' do
+        it_parses 'LicenseRef-23 OR MIT', [:or, 'LicenseRef-23', 'MIT']
+        it_parses 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2 AND MIT', [:and, 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'MIT']
+        it_parses 'The MIT License OR Apache License, Version 2.0', [:or, 'MIT', 'Apache 2.0']
+        it_parses '(MIT License (MIT) OR Custom (see LICENSE)) AND ISC', [:and, [:or, 'MIT', 'Custom (see LICENSE)'], 'ISC']
+        it_parses 'MIT OR (Modified) BSD AND ((c) Example Inc. OR ISC)', [:or, 'MIT', [:and, '(Modified) BSD', [:or, '(c) Example Inc.', 'ISC']]]
+        it_parses 'COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL) Version 1.0 OR MIT', [:or, 'Common Development and Distribution License 1.0', 'MIT']
+
+        it_rejects 'MIT OR Example (a (b))'
+      end
+
+      it 'names each compound license with its part of the expression' do
+        license = described_class.parse('((MIT OR ISC) AND Ruby OR WTFPL)')
+        expect(license.name).to eq '((MIT OR ISC) AND Ruby OR WTFPL)'
+        expect(license.sub_licenses.first.name).to eq '(MIT OR ISC) AND Ruby'
+        expect(license.sub_licenses.first.sub_licenses.first.name).to eq 'MIT OR ISC'
+      end
+
+      it 'names a compound license that follows multibyte characters' do
+        license = described_class.parse('Licença Pública OR MIT AND ISC')
+        expect(license.sub_licenses.last.name).to eq 'MIT AND ISC'
+      end
+
+      it 'does not change the expression' do
+        expression = ' (MIT OR ISC) '
+        described_class.parse(expression)
+        expect(expression).to eq ' (MIT OR ISC) '
+      end
+    end
+  end
+end

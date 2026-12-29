@@ -318,6 +318,60 @@ module LicenseFinder
       end
     end
 
+    describe '#permitted?' do
+      def self.it_permits(expression, permitted)
+        it "permits #{expression} when #{permitted.join(', ')} is permitted" do
+          decisions = permitted.inject(described_class.new) { |result, license| result.permit(license) }
+          expect(decisions.permitted?(License.find_by_name(expression))).to be true
+        end
+      end
+
+      def self.it_does_not_permit(expression, permitted)
+        it "does not permit #{expression} when #{permitted.empty? ? 'nothing' : permitted.join(', ')} is permitted" do
+          decisions = permitted.inject(described_class.new) { |result, license| result.permit(license) }
+          expect(decisions.permitted?(License.find_by_name(expression))).to be false
+        end
+      end
+
+      it_permits 'MIT', %w[MIT]
+      it_permits 'MIT OR ISC', %w[ISC]
+      it_permits 'MIT AND ISC', %w[MIT ISC]
+      it_permits 'MIT AND ISC', ['MIT AND ISC']
+      it_permits '(MIT OR Apache-2.0) AND GPL-3.0-only', %w[MIT GPL-3.0-only]
+      it_permits 'GPL-3.0-only AND (Apache-2.0 OR MIT OR ISC)', %w[GPL-3.0-only ISC]
+      it_permits 'MPL-2.0 AND (Apache-2.0 OR MIT)', %w[MPL-2.0 Apache-2.0 MIT]
+      it_permits 'MIT AND ISC OR GPL-3.0-only', %w[MIT ISC]
+      it_permits 'MIT AND ISC OR GPL-3.0-only', %w[GPL-3.0-only]
+      it_permits 'MIT AND ISC OR GPL-3.0-only', ['MIT AND ISC']
+      it_permits '(MIT OR ISC) AND Ruby', ['MIT OR ISC', 'Ruby']
+
+      it_does_not_permit 'MIT', []
+      it_does_not_permit 'MIT OR ISC', %w[Ruby]
+      it_does_not_permit 'MIT AND ISC', %w[MIT]
+      it_does_not_permit 'MIT', ['MIT OR ISC']
+      it_does_not_permit '(MIT OR Apache-2.0) AND GPL-3.0-only', %w[MIT]
+      it_does_not_permit '(MIT OR Apache-2.0) AND GPL-3.0-only', %w[GPL-3.0-only]
+      it_does_not_permit 'GPL-3.0-only AND (Apache-2.0 OR MIT OR ISC)', %w[MIT]
+      it_does_not_permit 'MPL-2.0 AND (Apache-2.0 OR MIT)', %w[Apache-2.0 MIT]
+      it_does_not_permit 'MIT AND ISC OR GPL-3.0-only', %w[MIT]
+      it_does_not_permit 'MIT OR (GPL-3.0-only', %w[MIT]
+    end
+
+    describe '#restricted?' do
+      def restricted?(expression, restricted)
+        subject.restrict(restricted).restricted?(License.find_by_name(expression))
+      end
+
+      it 'restricts the same license' do
+        expect(restricted?('MIT', 'Expat')).to be true
+        expect(restricted?('MIT OR ISC', 'MIT OR ISC')).to be true
+      end
+
+      it 'does not restrict an expression that contains the license' do
+        expect(restricted?('MIT AND ISC', 'MIT')).to be false
+      end
+    end
+
     describe '.ignore' do
       it 'will report ignored dependencies' do
         decisions = subject.ignore('dep')

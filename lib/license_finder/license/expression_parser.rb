@@ -9,7 +9,7 @@ module LicenseFinder
     #   or_expression  = and_expression *( "OR" and_expression )
     #   and_expression = operand *( "AND" operand )
     #   operand        = "(" or_expression ")" / license [ "WITH" name ]
-    #   license        = name / identifier "+"
+    #   license        = name / identifier "+" / gnu_identifier "-or-later"
     #
     # A name can be any text, not only an SPDX identifier, and can contain parentheses, as in "MIT License (MIT)".
     class ExpressionParser
@@ -22,6 +22,8 @@ module LicenseFinder
       NAME = /(?:\([^()]*\)|(?!#{OPERATOR})[^()])+/
       EXCEPTION = /\s*+(?!\()#{NAME}/
       OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)(?<!-only)\+\z/i
+
+      GNU_OR_LATER = /\A(#{Version::GNU})-or-later\+?\z/i
 
       # The start of a group, but not of a name that starts with parentheses, as in "(Modified) BSD".
       GROUP = /\((?!(?:(?!#{OPERATOR})[^()])*\)\s*(?!#{OPERATOR})[^\s)])/
@@ -80,7 +82,7 @@ module LicenseFinder
       end
 
       def license_named(name)
-        identifier = name[OR_LATER, 1]
+        identifier = name[GNU_OR_LATER, 1] || name[OR_LATER, 1]
         identifier ? OrLaterLicense.new(name, known_or_unrecognized(identifier)) : known_or_unrecognized(name)
       end
 

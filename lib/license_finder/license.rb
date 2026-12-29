@@ -116,7 +116,7 @@ module LicenseFinder
   class OrLicense < AndLicense
   end
 
-  # A license identifier with a "+" suffix, such as Apache-2.0+.
+  # A license identifier with a "+" or "-or-later" suffix, such as Apache-2.0+ or GPL-2.0-or-later.
   # It offers a choice between the license and any later version.
   class OrLaterLicense < License
     def initialize(name, license)

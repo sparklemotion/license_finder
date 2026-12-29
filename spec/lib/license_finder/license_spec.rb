@@ -131,6 +131,10 @@ module LicenseFinder
       expect(subject).not_to be_the_same_license_as apache
       expect(subject).not_to be_the_same_license_as described_class.new('Apache-2.0+', License.find_by_name('Apache-1.1'))
     end
+
+    it 'is the same license with either suffix' do
+      expect(License.find_by_name('GPL-2.0+')).to be_the_same_license_as License.find_by_name('GPL-2.0-or-later')
+    end
   end
 
   describe LicenseWithException do

@@ -69,7 +69,7 @@ module LicenseFinder
         it_rejects 'MIT (ISC OR Ruby'
       end
 
-      context 'with the "+" suffix' do
+      context 'with the "+" or "-or-later" suffix' do
         it_parses 'Apache-2.0+', [:or_later, 'Apache 2.0']
         it_parses 'Example-1.0+', [:or_later, 'Example-1.0']
         it_parses 'MIT AND CDDL-1.0+', [:and, 'MIT', [:or_later, 'Common Development and Distribution License 1.0']]
@@ -77,8 +77,20 @@ module LicenseFinder
         it_parses 'Apache-2.0 +', 'Apache-2.0 +'
         it_parses 'Apache-2.0++', 'Apache-2.0++'
         it_parses 'LicenseRef-23+', 'LicenseRef-23+'
+        it_parses 'GPL-2.0-or-later', [:or_later, 'GPL-2.0']
+        it_parses 'gpl-2.0-OR-LATER', [:or_later, 'gpl-2.0']
+        it_parses 'GPL-2.0-or-later+', [:or_later, 'GPL-2.0']
+        it_parses 'GPL-2.0-or-later-or-later', 'GPL-2.0-or-later-or-later'
+        it_parses 'GPL-custom-1.0-or-later', 'GPL-custom-1.0-or-later'
+        it_parses 'GFDL-1.3-no-invariants-or-later', [:or_later, 'GFDL-1.3-no-invariants']
         it_parses 'GPLv2+', [:or_later, 'GPLv2']
         it_parses 'GPL-2.0-only+', 'GPL-2.0-only+'
+        it_parses 'LicenseRef-Foo-1.0-or-later', 'LicenseRef-Foo-1.0-or-later'
+        it_parses 'Example 1.0-or-later', 'Example 1.0-or-later'
+        it_parses 'Example-1.0-or-later', 'Example-1.0-or-later'
+        it_parses 'GPL-2.0-only-or-later', 'GPL-2.0-only-or-later'
+        it_parses 'AGPL-1.0-or-later', [:or_later, 'AGPL-1.0']
+        it_parses 'GFDL-1.3-or-later', [:or_later, 'GFDL-1.3']
       end
 
       context 'with WITH' do
@@ -109,7 +121,9 @@ module LicenseFinder
         it_parses 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2'
         it_parses 'LGPL-2.1-only OR MIT OR BSD-3-Clause', [:or, 'GNU Lesser General Public License version 2.1', 'MIT', 'New BSD']
         it_parses 'LGPL-2.1-only AND MIT AND BSD-2-Clause', [:and, 'GNU Lesser General Public License version 2.1', 'MIT', 'Simplified BSD']
+        it_parses 'GPL-2.0-or-later WITH Bison-exception-2.2', [:with, [:or_later, 'GPL-2.0'], 'Bison-exception-2.2']
         it_parses 'LGPL-2.1-only OR BSD-3-Clause AND MIT', [:or, 'GNU Lesser General Public License version 2.1', [:and, 'New BSD', 'MIT']]
+        it_parses 'MIT AND (LGPL-2.1-or-later OR BSD-3-Clause)', [:and, 'MIT', [:or, [:or_later, 'LGPL-2.1'], 'New BSD']]
       end
 
       context 'with license names' do

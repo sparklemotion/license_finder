@@ -64,15 +64,20 @@ module LicenseFinder
     end
 
     def eql?(other)
-      name == other.name
+      identity.eql?(other.identity)
     end
 
     def hash
-      name.hash
+      identity.hash
     end
 
     def unrecognized_matcher?
       matcher.is_a?(NoneMatcher)
+    end
+
+    # The value that #eql? and #hash compare.
+    def identity
+      name.downcase
     end
 
     private

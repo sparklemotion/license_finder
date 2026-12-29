@@ -3,6 +3,11 @@
 require 'spec_helper'
 
 module LicenseFinder
+  RSpec::Matchers.define :be_the_same_license_as do |other|
+    match { |license| license.eql?(other) && other.eql?(license) && license.hash == other.hash }
+    match_when_negated { |license| !license.eql?(other) && !other.eql?(license) }
+  end
+
   shared_examples 'a license without a definition' do
     it 'has no URL' do
       expect(subject.url).to be_nil
@@ -169,6 +174,18 @@ module LicenseFinder
         template = License::Template.new("\nThe license text")
         license = make_license(matcher: License::Matcher.from_template(template))
         expect(license).to be_matches_text "The license text\n"
+      end
+    end
+
+    describe '#eql?' do
+      it 'should ignore case' do
+        expect(make_license(short_name: 'Foo')).to be_the_same_license_as make_license(short_name: 'foo')
+      end
+
+      it 'should compare the pretty name' do
+        license = make_license(pretty_name: 'Foo')
+        expect(license).to be_the_same_license_as make_license(short_name: 'Other', pretty_name: 'Foo')
+        expect(license).not_to be_the_same_license_as make_license(pretty_name: 'Bar')
       end
     end
 

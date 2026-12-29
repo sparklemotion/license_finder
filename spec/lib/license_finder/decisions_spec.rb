@@ -344,6 +344,7 @@ module LicenseFinder
       it_permits 'MIT AND ISC OR GPL-3.0-only', %w[GPL-3.0-only]
       it_permits 'MIT AND ISC OR GPL-3.0-only', ['MIT AND ISC']
       it_permits '(MIT OR ISC) AND Ruby', ['MIT OR ISC', 'Ruby']
+      it_permits 'BSL-1.0', %w[bsl-1.0]
 
       it_does_not_permit 'MIT', []
       it_does_not_permit 'MIT OR ISC', %w[Ruby]
@@ -365,6 +366,7 @@ module LicenseFinder
       it 'restricts the same license' do
         expect(restricted?('MIT', 'Expat')).to be true
         expect(restricted?('MIT OR ISC', 'MIT OR ISC')).to be true
+        expect(restricted?('example-1.0', 'Example-1.0')).to be true
       end
 
       it 'does not restrict an expression that contains the license' do

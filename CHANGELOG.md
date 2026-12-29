@@ -17,6 +17,7 @@
 * The `conan` package manager reports the license that each package's recipe declares, as `conan graph info` shows it. Before, it read a license file that the conanfile's `[imports]` section copied into the project, and Conan 2 has no `[imports]`. Packages that only the build context requires, such as `cmake` from `[tool_requires]`, are in the `build` group. - [#183](https://github.com/sparklemotion/license_finder/pull/183)
 * License expressions that contain parentheses, or both `AND` and `OR`, are evaluated correctly. Before, `license_finder` split the text at each operator and ignored the grouping: it approved `(MIT OR Apache-2.0) AND GPL-3.0-only` when only MIT was permitted, and it did not approve `MPL-2.0 AND (Apache-2.0 OR MIT)` when all three were permitted. A malformed expression, such as `MIT OR (ISC`, is now one unrecognized license. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * With `--use-spdx-id`, the HTML and Markdown reports list a package that has a license expression and another license. Before, they failed with `comparison of NilClass with String failed`. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
+* Permitted and restricted licenses match in any letter case. Before, only the licenses that `license_finder` defines did. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 
 ### Dependencies
 

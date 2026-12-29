@@ -271,12 +271,35 @@ evaluate the expression:
 | `MIT OR Apache-2.0` | either license |
 | `MIT AND Apache-2.0` | both licenses |
 | `(MIT OR Apache-2.0) AND ISC` | ISC, and either MIT or Apache-2.0 |
-| `Apache-2.0+` (version 2.0 or later) | Apache-2.0 |
+| `Apache-2.0+` or `GPL-2.0-or-later` | that version or a later version of the same license |
 | `GPL-2.0-only WITH Classpath-exception-2.0` | that license with that exception |
 
 You can also permit a whole expression, such as `'MIT OR Apache-2.0'`.
 
 The operators `AND`, `OR` and `WITH` must be uppercase.
+
+#### Later versions
+
+`Apache-2.0+` means Apache-2.0 or any later version. For the GNU licenses,
+`GPL-2.0-or-later` means the same as `GPL-2.0+`, and `GPL-2.0-only` means the
+same as `GPL-2.0`.
+
+| Package's license | You permit | Approved |
+|---|---|---|
+| `GPL-2.0-or-later` | `GPL-2.0-only` | yes |
+| `GPL-2.0-or-later` | `GPL-3.0-only` | yes |
+| `GPL-3.0-or-later` | `GPL-2.0-only` | no |
+| `GPL-3.0-or-later` | `GPL-2.0-or-later` | no |
+| `GPL-2.0-only` | `GPL-3.0-only` | no |
+| `GPL-2.0-only` | `GPL-2.0-or-later` | no |
+
+Permitting `GPL-2.0-or-later` approves only packages that offer at least that
+choice, such as `GPL-1.0-or-later`. To accept packages that declare only one
+version, permit each version that you accept:
+
+```sh
+$ license_finder permitted_licenses add GPL-2.0-only GPL-3.0-only
+```
 
 #### Licenses with exceptions
 
@@ -296,8 +319,9 @@ To permit it, add the license and the exception together, in quotes:
 $ license_finder permitted_licenses add 'GPL-2.0-only WITH Classpath-exception-2.0'
 ```
 
-This does not permit `GPL-2.0-only` alone, or with another exception. You cannot
-permit an exception for all licenses; add each combination that you accept.
+This also permits `GPL-2.0-or-later WITH Classpath-exception-2.0`, but not
+`GPL-2.0-only` alone or with another exception. You cannot permit an exception
+for all licenses; add each combination that you accept.
 
 To stop permitting it:
 

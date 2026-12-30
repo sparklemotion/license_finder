@@ -271,7 +271,7 @@ evaluate the expression:
 | `MIT OR Apache-2.0` | either license |
 | `MIT AND Apache-2.0` | both licenses |
 | `(MIT OR Apache-2.0) AND ISC` | ISC, and either MIT or Apache-2.0 |
-| `Apache-2.0+` or `GPL-2.0-or-later` | that version or a later version of the same license |
+| `Apache-2.0+` or `GPL-2.0-or-later` | that version, a later version, or any "or later" form of the same license |
 | `GPL-2.0-only WITH Classpath-exception-2.0` | that license with that exception |
 
 You can also permit a whole expression, such as `'MIT OR Apache-2.0'`.
@@ -289,17 +289,22 @@ same as `GPL-2.0`.
 | `GPL-2.0-or-later` | `GPL-2.0-only` | yes |
 | `GPL-2.0-or-later` | `GPL-3.0-only` | yes |
 | `GPL-3.0-or-later` | `GPL-2.0-only` | no |
-| `GPL-3.0-or-later` | `GPL-2.0-or-later` | no |
 | `GPL-2.0-only` | `GPL-3.0-only` | no |
-| `GPL-2.0-only` | `GPL-2.0-or-later` | no |
+| `GPL-2.0-only` or `GPL-3.0-only` | `GPL-2.0-or-later` | yes |
+| `GPL-3.0-or-later` | `GPL-2.0-or-later` | yes |
+| `GPL-1.0-only` | `GPL-2.0-or-later` | no |
 
-Permitting `GPL-2.0-or-later` approves only packages that offer at least that
-choice, such as `GPL-1.0-or-later`. To accept packages that declare only one
-version, permit each version that you accept:
+Permitting `GPL-2.0-or-later` permits version 2.0 and every later version,
+including versions that are published in the future. To permit only the versions
+that you name, permit each one:
 
 ```sh
 $ license_finder permitted_licenses add GPL-2.0-only GPL-3.0-only
 ```
+
+The SPDX specification does not define what it means to permit an "or later"
+license. `license_finder` follows
+[`spdx-satisfies`](https://github.com/jslicense/spdx-satisfies.js).
 
 #### Licenses with exceptions
 
@@ -331,7 +336,8 @@ $ license_finder permitted_licenses remove 'GPL-2.0-only WITH Classpath-exceptio
 
 `license_finder restricted_licenses` accepts expressions in the same way, but it
 matches only the whole expression. Restricting `GPL-2.0-only` does not restrict
-`GPL-2.0-only WITH Classpath-exception-2.0` or `MIT OR GPL-2.0-only`.
+`GPL-2.0-only WITH Classpath-exception-2.0` or `MIT OR GPL-2.0-only`, and
+restricting `GPL-2.0-or-later` does not restrict `GPL-3.0-only`.
 
 
 ## Output and Artifacts

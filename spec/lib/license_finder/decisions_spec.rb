@@ -369,6 +369,14 @@ module LicenseFinder
       it_permits 'GPL-2.0-or-later', %w[GPL-2.0+]
       it_permits 'GPL-2.0-or-later', %w[GPL-3.0-or-later]
       it_permits 'LGPL-2.0-or-later', %w[LGPL-2.1-only]
+      it_permits 'Apache-2.0', %w[Apache-2.0+]
+      it_permits 'Apache License, Version 2.0', %w[Apache-1.1+]
+      it_permits 'Example', %w[Example+]
+      it_permits 'GPL-2.0-only', %w[GPL-2.0-or-later]
+      it_permits 'GPL-3.0-only', %w[GPL-2.0-or-later]
+      it_permits 'GPL-3.0-or-later', %w[GPL-2.0-or-later]
+      it_permits 'GPL-3.0-only WITH Example-exception', ['GPL-2.0-or-later WITH Example-exception']
+      it_permits 'MIT AND GPL-3.0-only', %w[MIT GPL-2.0-or-later]
       it_permits 'GFDL-1.2-invariants-or-later', %w[GFDL-1.3-invariants-only]
       it_permits 'MIT AND (GPL-2.0-or-later OR ISC)', %w[MIT GPL-3.0-only]
       it_permits 'GPL-2.0-or-later WITH Example-exception', ['GPL-2.0-only WITH Example-exception']
@@ -395,20 +403,21 @@ module LicenseFinder
       it_does_not_permit 'MPL-2.0 AND (Apache-2.0 OR MIT)', %w[Apache-2.0 MIT]
       it_does_not_permit 'MIT AND ISC OR GPL-3.0-only', %w[MIT]
       it_does_not_permit 'MIT OR (GPL-3.0-only', %w[MIT]
-      it_does_not_permit 'Apache-2.0', %w[Apache-2.0+]
       it_does_not_permit 'Apache-2.0+', %w[MIT]
       it_does_not_permit 'Apache-2.0+', %w[Apache-1.1]
-      it_does_not_permit 'GPL-3.0+', %w[GPL-2.0+]
-      it_does_not_permit 'GPL-3.0-only', %w[GPL-2.0+]
       it_does_not_permit 'GPL-3.0+ WITH Example-exception', ['GPL-2.0-only WITH Example-exception']
       it_does_not_permit 'GPL-2.0+ WITH Example-exception', %w[GPL-3.0-only]
       it_does_not_permit 'Apache-2.0', %w[Apache-2.1]
       it_does_not_permit 'Apache-10.0+', %w[Apache-2.0]
       it_does_not_permit 'LPPL-1.3c+', %w[LPPL-1.3a]
-      it_does_not_permit 'GPL-2.0-only', %w[GPL-2.0-or-later]
-      it_does_not_permit 'GPL-3.0-only', %w[GPL-2.0-or-later]
       it_does_not_permit 'GPL-3.0-or-later', %w[GPL-2.0-only]
-      it_does_not_permit 'GPL-3.0-or-later', %w[GPL-2.0-or-later]
+      it_does_not_permit 'GPL-2.0-only', %w[GPL-3.0-or-later]
+      it_does_not_permit 'LGPL-3.0-only', %w[GPL-2.0-or-later]
+      it_does_not_permit 'MIT', %w[GPL-2.0-or-later]
+      it_does_not_permit 'GPL-3.0-only AND MIT', %w[GPL-2.0-or-later]
+      it_does_not_permit 'GPL-3.0-only WITH Example-exception', %w[GPL-2.0-or-later]
+      it_does_not_permit 'GPL-3.0-only', ['GPL-2.0-or-later WITH Example-exception']
+      it_does_not_permit 'GPL-3.0-only WITH Example-exception', ['GPL-2.0-or-later WITH Other-exception']
       it_does_not_permit 'GPL-2.0-or-later', %w[LGPL-3.0-only AGPL-3.0-only]
       it_does_not_permit 'GPL-2.0-only+', %w[GPL-2.0-only GPL-3.0-only]
       it_does_not_permit 'Example-1.0-or-later', %w[Example-1.0 Example-2.0]
@@ -449,6 +458,7 @@ module LicenseFinder
         expect(restricted?('MIT AND ISC', 'MIT')).to be false
         expect(restricted?('Apache-2.0+', 'Apache-2.0')).to be false
         expect(restricted?('GPL-2.0-or-later', 'GPL-3.0-only')).to be false
+        expect(restricted?('LGPL-3.0-only', 'LGPL-2.1-or-later')).to be false
         expect(restricted?('MIT WITH Example-exception', 'MIT')).to be false
       end
     end

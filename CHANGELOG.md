@@ -20,7 +20,7 @@
 * Permitted and restricted licenses match in any letter case. Before, only the licenses that `license_finder` defines did. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * `GPL-2.0` and `GPL-2.0-only` are the same license, and so are the other GNU licenses with and without `-only`. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * A permitted or restricted `MIT OR ISC` matches `ISC OR MIT`, and `MIT AND ISC` matches `ISC AND MIT`. Parentheses around the same operator do not change the result. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
-* `license_finder` reads the `+` and `-or-later` suffixes in license expressions. A package with `GPL-2.0-or-later` is approved when `GPL-2.0-only` or a later version, such as `GPL-3.0-only`, is permitted. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
+* `license_finder` reads the `+` and `-or-later` suffixes in license expressions. A package with `GPL-2.0-or-later` is approved when `GPL-2.0-only` or a later version, such as `GPL-3.0-only`, is permitted. Permitting `GPL-2.0-or-later` permits `GPL-2.0-only` and every later version. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 * `license_finder` reads the `WITH` operator in license expressions. Permitting `GPL-2.0-only` does not permit `GPL-2.0-only WITH Classpath-exception-2.0`; permit that expression itself. - [#189](https://github.com/sparklemotion/license_finder/pull/189)
 
 ### Dependencies

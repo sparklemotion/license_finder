@@ -74,7 +74,12 @@ module LicenseFinder
 
     # Whether a package with this license is permitted when `other` is a permitted license.
     def permitted_by?(other)
-      eql?(other)
+      eql?(other) || includes?(other) || other.includes?(self)
+    end
+
+    # Whether this license offers `other`, or the first version of `other` if it is an OrLaterLicense.
+    def includes?(_other)
+      false
     end
 
     # Returns nil if the license identifier does not contain a version.
@@ -126,9 +131,7 @@ module LicenseFinder
 
     attr_reader :license
 
-    # This license offers every version that a permitted OrLaterLicense offers, if that one starts at the same
-    # or a later version.
-    def permitted_by?(other)
+    def includes?(other)
       other = other.license if other.is_a?(OrLaterLicense)
       return true if license.eql?(other)
       return false unless license.version && other.version

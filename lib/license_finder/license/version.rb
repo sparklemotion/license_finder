@@ -15,6 +15,8 @@ module LicenseFinder
       GNU = /(?:[al]?gpl-\d+\.\d+|gfdl-\d+\.\d+(?:-(?:no-)?invariants)?)/i
       GNU_ONLY = /\A(#{GNU})-only\z/
 
+      NO_COPYLEFT = %w[mpl -no-copyleft-exception].freeze
+
       # Returns nil if the identifier does not contain a version.
       def self.parse(identifier)
         match = IDENTIFIER.match(identifier.downcase.sub(GNU_ONLY, '\1'))
@@ -30,7 +32,9 @@ module LicenseFinder
       end
 
       def at_least?(other)
-        family == other.family && (sort_key <=> other.sort_key) >= 0
+        return true if eql?(other)
+
+        base_family == other.family && (sort_key <=> other.sort_key).positive?
       end
 
       def eql?(other)
@@ -42,6 +46,11 @@ module LicenseFinder
       end
 
       protected
+
+      # MPL-2.0-no-copyleft-exception is a later version of MPL-1.1, but not of MPL-2.0.
+      def base_family
+        family == NO_COPYLEFT ? [family.first, nil] : family
+      end
 
       def sort_key
         [number.scan(/\d+/).map(&:to_i), number[/[a-z]\z/].to_s]

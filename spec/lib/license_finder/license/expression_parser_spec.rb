@@ -100,7 +100,9 @@ module LicenseFinder
         it_parses 'GPL-custom-1.0-or-later', 'GPL-custom-1.0-or-later'
         it_parses 'GFDL-1.3-no-invariants-or-later', [:or_later, 'GFDL-1.3-no-invariants']
         it_parses 'GPLv2+', [:or_later, 'GPLv2']
-        it_parses 'GPL-2.0-only+', 'GPL-2.0-only+'
+        it_parses 'GPL-2.0-only+', 'GPLv2'
+        it_parses 'gpl-2.0-ONLY+', 'GPLv2'
+        it_parses 'Example-1.0-only+', 'Example-1.0-only+'
         it_parses 'LicenseRef-Foo-1.0-or-later', 'LicenseRef-Foo-1.0-or-later'
         it_parses 'Example 1.0-or-later', 'Example 1.0-or-later'
         it_parses 'Example-1.0-or-later', 'Example-1.0-or-later'

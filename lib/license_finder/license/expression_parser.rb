@@ -24,6 +24,9 @@ module LicenseFinder
       EXCEPTION = /\s*+(?!\()#{NAME}/
       OR_LATER = /\A(?!LicenseRef-)([a-z0-9.-]+)(?<!-only)\+\z/i
 
+      # "Only" is stronger than "+", as in spdx-satisfies.
+      GNU_ONLY_PLUS = /\A#{Version::GNU}-only\+\z/i
+
       GNU_OR_LATER = /\A(#{Version::GNU})-or-later\+?\z/i
 
       # The start of a group, but not of a name that starts with parentheses, as in "(Modified) BSD".
@@ -95,6 +98,7 @@ module LicenseFinder
       end
 
       def license_named(name)
+        name = name.delete_suffix('+') if name.match?(GNU_ONLY_PLUS)
         identifier = name[GNU_OR_LATER, 1] || name[OR_LATER, 1]
         identifier ? OrLaterLicense.new(name, known_or_unrecognized(identifier)) : known_or_unrecognized(name)
       end

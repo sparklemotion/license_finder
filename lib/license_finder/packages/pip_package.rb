@@ -6,7 +6,15 @@ module LicenseFinder
     INVALID_LICENSES = ['', 'UNKNOWN'].to_set
 
     def self.license_names_from_spec(spec)
-      license_names = spec['license'].to_s.strip.split(' or ')
+      license = spec['license'].to_s.strip
+      license_expression = spec['license_expression'].to_s.strip
+
+      # Packages that follow PEP 639 put an SPDX expression in License-Expression
+      # and leave License empty. Keep the expression whole: License.find_by_name
+      # already handles AND and OR.
+      return [license_expression] if INVALID_LICENSES.include?(license) && !license_expression.empty?
+
+      license_names = license.split(' or ')
       has_unrecognized_license = false
 
       license_names.each do |license_name|

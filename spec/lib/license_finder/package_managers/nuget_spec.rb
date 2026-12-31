@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'fakefs/spec_helpers'
+require 'tmpdir'
 require 'zip'
 
 module LicenseFinder
@@ -192,6 +193,83 @@ module LicenseFinder
       end
     end
 
+    describe '#current_packages with a <license> in the nuspec' do
+      around do |example|
+        Dir.mktmpdir do |dir|
+          Dir.chdir(dir) { example.run }
+        end
+      end
+
+      before do
+        FileUtils.mkdir_p 'app/packages'
+        File.write('app/packages.config', '<packages><package id="Thing" version="1.0.0" /></packages>')
+        allow(Dir).to receive(:home).and_return(Dir.pwd)
+      end
+
+      let(:deprecated_url) { '<licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>' }
+      let(:mit_text) { License::Template.named('MIT').content }
+
+      def license_names(metadata, files = {})
+        nuspec = <<-XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+            <metadata>#{metadata}</metadata>
+          </package>
+        XML
+        Zip::File.open('app/packages/Thing.1.0.0.nupkg', create: true) do |zipfile|
+          files.merge('Thing.nuspec' => nuspec).each do |name, content|
+            zipfile.get_output_stream(name) { |stream| stream.write(content) }
+          end
+        end
+
+        Nuget.new(project_path: Pathname.new('app')).current_packages.first.licenses.map(&:name)
+      end
+
+      it 'uses a license expression instead of the licenseUrl' do
+        metadata = '<license type="expression">MIT</license><licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>'
+
+        expect(license_names(metadata)).to eq(['MIT'])
+      end
+
+      it 'keeps a compound license expression whole' do
+        metadata = "<license type=\"expression\">BSD-2-Clause OR MIT</license>#{deprecated_url}"
+
+        expect(license_names(metadata)).to eq(['BSD-2-Clause OR MIT'])
+      end
+
+      it 'recognizes the text of a license file' do
+        metadata = "<license type=\"file\">TERMS.md</license>#{deprecated_url}"
+
+        expect(license_names(metadata, 'TERMS.md' => mit_text)).to eq(['MIT'])
+      end
+
+      it 'finds a license file written with backslashes and another case' do
+        metadata = '<license type="file">.\\Docs\\terms.TXT</license>'
+
+        expect(license_names(metadata, 'docs/Terms.txt' => mit_text)).to eq(['MIT'])
+      end
+
+      it 'reports unknown when the license file is missing' do
+        metadata = "<license type=\"file\">TERMS.md</license>#{deprecated_url}"
+
+        expect(license_names(metadata)).to eq(['unknown'])
+      end
+
+      it 'reports unknown when the license file is not a known license' do
+        metadata = '<license type="file">TERMS.md</license>'
+
+        expect(license_names(metadata, 'TERMS.md' => 'All rights reserved \u00A9')).to eq(['unknown'])
+      end
+
+      it 'ignores the deprecation placeholder URL' do
+        expect(license_names(deprecated_url)).to eq(['unknown'])
+      end
+
+      it 'uses the licenseUrl when there is no license' do
+        expect(license_names('<licenseUrl>https://example.com</licenseUrl>')).to eq(['https://example.com'])
+      end
+    end
+
     shared_examples 'a NuGet package manager' do
       describe '.prepare_command' do
         subject { Nuget.new project_path: Pathname.new('app') }
@@ -307,7 +385,7 @@ Cannot determine the packages folder to restore NuGet packages. Please specify e
         end
       end
 
-      describe '.nuspec_license_urls' do
+      describe '.nuspec_license_names' do
         let(:thing1_spec) do
           <<-XML
           <?xml version="1.0" encoding="utf-8"?>
@@ -320,7 +398,7 @@ Cannot determine the packages folder to restore NuGet packages. Please specify e
         end
 
         it 'should find defined license URL' do
-          expect(Nuget.nuspec_license_urls(thing1_spec)).to eq(['https://example.com'])
+          expect(Nuget.nuspec_license_names(thing1_spec)).to eq(['https://example.com'])
         end
       end
     end

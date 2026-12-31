@@ -2,6 +2,9 @@
 
 module LicenseFinder
   class MavenDependencyFinder
+    # A snapshot version resolved from a remote repository, e.g. 1.0-20240101.120000-1
+    SNAPSHOT_TIMESTAMP = /(\A|-)\d{8}\.\d{6}-\d+\z/
+
     def initialize(project_path, m2_path)
       @project_path = project_path
       @m2_path = m2_path
@@ -24,11 +27,15 @@ module LicenseFinder
     # Add the name of the JAR file to allow later retrieval of license and notice files,
     # and add the name, description and URL from the POM XML file.
     def add_info_from_m2(dep)
+      # Maven keeps a timestamped snapshot in the directory of its base version (1.0-SNAPSHOT),
+      # under the timestamped file name and, usually, under the -SNAPSHOT file name as well.
+      base_version = dep['version'].sub(SNAPSHOT_TIMESTAMP, '\1SNAPSHOT')
       m2_artifact_dir = @m2_path
         .join(dep['groupId'].tr('.', '/'))
         .join(dep['artifactId'])
-        .join(dep['version'])
+        .join(base_version)
       artifact_basename = "#{dep['artifactId']}-#{dep['version']}"
+      artifact_basename = "#{dep['artifactId']}-#{base_version}" unless File.exist?(m2_artifact_dir.join("#{artifact_basename}.pom"))
 
       # Basic support for Maven classifiers. So far, only "jakarta" is supported. Unfortunately,
       # we do not have access to the "classifier" field here (licenses.xml does not have it).

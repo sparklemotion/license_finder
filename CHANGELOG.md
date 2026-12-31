@@ -1,6 +1,10 @@
 # `license_finder` CHANGELOG
 
-## Unreleased
+## [8.0.0] / 2026-12-31
+
+This release adds support for Conan 2, Gradle 9, and SPDX license expressions that use parentheses, `+` or `WITH`. It updates the languages and package managers in the Docker image. It ends support for Ruby 3.2 and older, Conan 1, Gradle 6 and older, and `govendor`.
+
+After you upgrade, some packages may need a new approval, because `license_finder` now reads their licenses differently. See the license changes under "Fixed".
 
 ### Ruby support
 
@@ -9,6 +13,7 @@
 ### Fixed
 
 * The `pip` and `pipenv` package managers, and `conda` for packages from PyPI, read the license that a Python package declares in `License-Expression` ([PEP 639](https://peps.python.org/pep-0639/)). Before, they reported the package as `unknown` or used its license classifiers. Some packages now have a different license name, so you may need to permit the new name: `httpx` changes from `BSD` to `New BSD`, and `orjson` changes from three separate licenses to `MPL-2.0 AND (Apache-2.0 OR MIT)`. - [#178](https://github.com/sparklemotion/license_finder/pull/178) - @alphan3231
+* The `pip` package manager works with pip 24.1. Before, it failed with `ModuleNotFoundError: No module named 'pip._vendor.six'`, because pip no longer includes `six`. - [#135](https://github.com/sparklemotion/license_finder/pull/135) - @joshowen
 * On Windows, `license_finder --prepare` restores a NuGet project that has a `packages.config` file and no solution file. Before, the retry with `-PackagesDirectory` failed with `The given path's format is not supported.`, because it passed `/C:/Users/...` as the directory. - [#186](https://github.com/sparklemotion/license_finder/pull/186)
 * On Windows, the `gradle` package manager runs `gradle`, not `gradle.bat`, for a project without a Gradle wrapper. Before, `license_finder` skipped the project when Gradle was installed without `gradle.bat` on the `PATH`, as Chocolatey installs it. - [#186](https://github.com/sparklemotion/license_finder/pull/186)
 * On Windows, the `maven` package manager scans a project that has a Maven wrapper, `mvnw.cmd`. Before, `license_finder` skipped the project and reported no dependencies, because its install check ran `where` on the wrapper's path, which `where` rejects. - [#186](https://github.com/sparklemotion/license_finder/pull/186)

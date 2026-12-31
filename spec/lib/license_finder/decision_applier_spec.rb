@@ -309,5 +309,19 @@ module LicenseFinder
         expect(dep).not_to be_permitted
       end
     end
+    describe 'nested compound licenses' do
+      it 'approves a package whose expression is permitted' do
+        dep = Package.new('dep', nil, spec_licenses: ['MPL-2.0 AND (Apache-2.0 OR MIT)'])
+        described_class.new(decisions: Decisions.new.permit('MPL-2.0').permit('MIT'), packages: [dep])
+        expect(dep).to be_approved
+        expect(dep).to be_permitted
+      end
+
+      it 'does not approve a package whose expression is not permitted' do
+        dep = Package.new('dep', nil, spec_licenses: ['(MIT OR Apache-2.0) AND GPL-3.0-only'])
+        described_class.new(decisions: Decisions.new.permit('MIT'), packages: [dep])
+        expect(dep).not_to be_approved
+      end
+    end
   end
 end

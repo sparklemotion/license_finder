@@ -19,6 +19,12 @@ module LicenseFinder
 
       subject { MarkdownReport.new(dependencies, project_name: 'new_project_name').to_s }
 
+      it 'should show an empty SPDX identifier for a compound license' do
+        dep = Package.new('gem_c', '1.0', spec_licenses: ['MIT OR ISC', 'Ruby'])
+        report = MarkdownReport.new([dep], project_name: 'project', use_spdx_id: true).to_s
+        expect(report).to include('<a href="#gem_c">gem_c</a> (, Ruby)')
+      end
+
       it 'should not show the paths section' do
         is_expected.not_to match 'Paths'
       end

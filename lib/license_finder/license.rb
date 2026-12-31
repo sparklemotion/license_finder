@@ -9,6 +9,8 @@ require 'license_finder/license/any_matcher'
 require 'license_finder/license/none_matcher'
 
 require 'license_finder/license/definitions'
+require 'license_finder/license/version'
+require 'license_finder/license/expression_parser'
 
 module LicenseFinder
   class License
@@ -19,17 +21,11 @@ module LicenseFinder
 
       def find_by_name(name)
         name ||= 'unknown'
-        license = all.detect { |l| l.matches_name? l.stripped_name(name) }
+        find_known_by_name(name) || ExpressionParser.parse(name) || Definitions.build_unrecognized(name)
+      end
 
-        if license
-          license
-        elsif name.include?(OrLicense.operator)
-          OrLicense.new(name)
-        elsif name.include?(AndLicense.operator)
-          AndLicense.new(name)
-        else
-          Definitions.build_unrecognized(name)
-        end
+      def find_known_by_name(name)
+        all.detect { |l| l.matches_name? l.stripped_name(name) }
       end
 
       def find_by_text(text)
@@ -69,15 +65,35 @@ module LicenseFinder
     end
 
     def eql?(other)
-      name == other.name
+      identity.eql?(other.identity)
     end
 
     def hash
-      name.hash
+      @hash ||= identity.hash
+    end
+
+    # Whether a package with this license is permitted when `other` is a permitted license.
+    def permitted_by?(other)
+      eql?(other) || includes?(other) || other.includes?(self)
+    end
+
+    # Whether this license offers `other`, or the first version of `other` if it is an OrLaterLicense.
+    def includes?(_other)
+      false
+    end
+
+    # Returns nil if the license identifier does not contain a version.
+    def version
+      Version.parse(standard_id.empty? ? name : standard_id)
     end
 
     def unrecognized_matcher?
       matcher.is_a?(NoneMatcher)
+    end
+
+    # The value that #eql? and #hash compare.
+    def identity
+      version || name.downcase
     end
 
     private
@@ -90,34 +106,59 @@ module LicenseFinder
   end
 
   class AndLicense < License
-    def self.operator
-      ' AND '
-    end
-
-    def initialize(name, operator = AndLicense.operator)
-      @short_name = name
-      @pretty_name = name
-      @url = nil
-      @spdx_id = nil
-      @matcher = NoneMatcher.new
-      # removes heading and trailing parentesis and splits
-      name = name[1..-2] if name.start_with?('(')
-      names = name.split(operator)
-      @sub_licenses = names.map do |sub_name|
-        License.find_by_name(sub_name)
-      end
+    def initialize(name, sub_licenses)
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
+      @sub_licenses = sub_licenses
     end
 
     attr_reader :sub_licenses
+
+    def identity
+      [self.class, sub_licenses.to_set]
+    end
   end
 
   class OrLicense < AndLicense
-    def self.operator
-      ' OR '
+  end
+
+  # A license identifier with a "+" or "-or-later" suffix, such as Apache-2.0+ or GPL-2.0-or-later.
+  # It offers a choice between the license and any later version.
+  class OrLaterLicense < License
+    def initialize(name, license)
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
+      @license = license
     end
 
-    def initialize(name)
-      super(name, OrLicense.operator)
+    attr_reader :license
+
+    def includes?(other)
+      other = other.license if other.is_a?(OrLaterLicense)
+      return true if license.eql?(other)
+      return false unless license.version && other.version
+
+      other.version.at_least?(license.version)
+    end
+
+    def identity
+      [self.class, license]
+    end
+  end
+
+  class LicenseWithException < License
+    def initialize(name, license, exception)
+      super(short_name: name, url: nil, matcher: NoneMatcher.new)
+      @license = license
+      @exception = exception
+    end
+
+    attr_reader :license, :exception
+
+    def permitted_by?(other)
+      other.is_a?(LicenseWithException) && exception.downcase == other.exception.downcase && license.permitted_by?(other.license)
+    end
+
+    def identity
+      [self.class, license, exception.downcase]
     end
   end
 end

@@ -260,6 +260,85 @@ output of `license_finder`.
 You can also record `--who` and `--why` when changing permitted licenses,
 or making any other decision about your project.
 
+### License Expressions
+
+A package can declare an [SPDX license expression](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/)
+instead of one license. `license_finder` uses your permitted licenses to
+evaluate the expression:
+
+| Expression | Approved when you permit |
+|---|---|
+| `MIT OR Apache-2.0` | either license |
+| `MIT AND Apache-2.0` | both licenses |
+| `(MIT OR Apache-2.0) AND ISC` | ISC, and either MIT or Apache-2.0 |
+| `Apache-2.0+` or `GPL-2.0-or-later` | that version, a later version, or any "or later" form of the same license |
+| `GPL-2.0-only WITH Classpath-exception-2.0` | that license with that exception |
+
+You can also permit a whole expression, such as `'MIT OR Apache-2.0'`.
+
+The operators `AND`, `OR` and `WITH` must be uppercase.
+
+#### Later versions
+
+`Apache-2.0+` means Apache-2.0 or any later version. For the GNU licenses,
+`GPL-2.0-or-later` means the same as `GPL-2.0+`, and `GPL-2.0-only` means the
+same as `GPL-2.0`.
+
+| Package's license | You permit | Approved |
+|---|---|---|
+| `GPL-2.0-or-later` | `GPL-2.0-only` | yes |
+| `GPL-2.0-or-later` | `GPL-3.0-only` | yes |
+| `GPL-3.0-or-later` | `GPL-2.0-only` | no |
+| `GPL-2.0-only` | `GPL-3.0-only` | no |
+| `GPL-2.0-only` or `GPL-3.0-only` | `GPL-2.0-or-later` | yes |
+| `GPL-3.0-or-later` | `GPL-2.0-or-later` | yes |
+| `GPL-1.0-only` | `GPL-2.0-or-later` | no |
+
+Permitting `GPL-2.0-or-later` permits version 2.0 and every later version,
+including versions that are published in the future. To permit only the versions
+that you name, permit each one:
+
+```sh
+$ license_finder permitted_licenses add GPL-2.0-only GPL-3.0-only
+```
+
+The SPDX specification does not define what it means to permit an "or later"
+license. `license_finder` follows
+[`spdx-satisfies`](https://github.com/jslicense/spdx-satisfies.js).
+
+#### Licenses with exceptions
+
+An exception, such as `Classpath-exception-2.0`, changes the terms of the
+license before `WITH`. `license_finder` treats a license with an exception as a
+different license from the license alone. If you permit only `GPL-2.0-only`, a
+package with this license still needs approval:
+
+```
+Dependencies that need approval:
+example, 1.0.0, "GPL-2.0-only WITH Classpath-exception-2.0"
+```
+
+To permit it, add the license and the exception together, in quotes:
+
+```sh
+$ license_finder permitted_licenses add 'GPL-2.0-only WITH Classpath-exception-2.0'
+```
+
+This also permits `GPL-2.0-or-later WITH Classpath-exception-2.0`, but not
+`GPL-2.0-only` alone or with another exception. You cannot permit an exception
+for all licenses; add each combination that you accept.
+
+To stop permitting it:
+
+```sh
+$ license_finder permitted_licenses remove 'GPL-2.0-only WITH Classpath-exception-2.0'
+```
+
+`license_finder restricted_licenses` accepts expressions in the same way, but it
+matches only the whole expression. Restricting `GPL-2.0-only` does not restrict
+`GPL-2.0-only WITH Classpath-exception-2.0` or `MIT OR GPL-2.0-only`, and
+restricting `GPL-2.0-or-later` does not restrict `GPL-3.0-only`.
+
 
 ## Output and Artifacts
 
